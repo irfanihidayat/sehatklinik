@@ -1,0 +1,6 @@
+# Jangan pernah unggah file env lokal ke Vercel (berisi secret & URL localhost).
+.env*
+!.env.example
+.next
+node_modules
+.omc
