@@ -18,9 +18,16 @@ export const clinicProfileSchema = z.object({
 
 export const heroSchema = z.object({
   title: text(120).min(1, "Judul wajib diisi."),
+  /** Baris kedua judul, ditampilkan dengan warna aksen. Opsional. */
+  titleHighlight: text(120).default(""),
   subtitle: text(300),
   imagePath: mediaPathSchema.nullable(),
+  /** Gambar khusus layar kecil (potret). Kosong → hero mobile tanpa gambar. */
+  mobileImagePath: mediaPathSchema.nullable().default(null),
   imageAlt: text(200),
+}).refine((v) => !v.mobileImagePath || v.imageAlt.length > 0, {
+  path: ["imageAlt"],
+  message: "Teks alternatif wajib diisi bila ada gambar.",
 }).refine((v) => !v.imagePath || v.imageAlt.length > 0, {
   path: ["imageAlt"],
   message: "Teks alternatif wajib diisi bila ada gambar.",
@@ -50,7 +57,7 @@ export type Seo = z.infer<typeof seoSchema>;
 
 export const DEFAULT_SETTINGS: { [K in SettingKey]: z.infer<(typeof SETTINGS)[K]> } = {
   "clinic.profile": { name: "SehatKlinik", address: "", phone: "", whatsapp: "", email: "", hours: "" },
-  "home.hero": { title: "Booking janji temu klinik, lebih mudah.", subtitle: "", imagePath: null, imageAlt: "" },
+  "home.hero": { title: "Booking janji temu klinik, lebih mudah.", titleHighlight: "", subtitle: "", imagePath: null, mobileImagePath: null, imageAlt: "" },
   "home.highlights": { items: [] },
   "seo.default": { title: "SehatKlinik", description: "Booking janji temu klinik secara online." },
 };

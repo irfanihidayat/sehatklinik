@@ -13,7 +13,7 @@ export default async function CmsHomeSettingsPage() {
     <div className="space-y-6">
       <BackLink href="/admin/cms" label="Website CMS" />
       <PageHeader title="Beranda" description="Konten bagian atas halaman utama dan keunggulan klinik." />
-      <HomeSettingsForm hero={hero} highlights={highlights} heroImageUrl={mediaUrl(hero.imagePath)} />
+      <HomeSettingsForm hero={hero} highlights={highlights} heroImageUrl={mediaUrl(hero.imagePath)} heroMobileImageUrl={mediaUrl(hero.mobileImagePath)} />
     </div>
   );
 }

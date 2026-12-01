@@ -236,31 +236,40 @@ export async function saveHomeSettings(_prev: FormState, fd: FormData): Promise<
   const actor = await requireRole(["ADMIN"]);
   const supabase = await createClient();
   const { data: current } = await supabase.from("site_settings").select("value_json").eq("key", "home.hero").maybeSingle();
-  const currentPath = heroSchema.safeParse(current?.value_json).data?.imagePath ?? null;
+  const currentHero = heroSchema.safeParse(current?.value_json).data;
+  const currentPath = currentHero?.imagePath ?? null;
+  const currentMobilePath = currentHero?.mobileImagePath ?? null;
 
-  const values: Record<string, string> = { title: str(fd, "title"), subtitle: str(fd, "subtitle"), imageAlt: str(fd, "imageAlt") };
+  const values: Record<string, string> = { title: str(fd, "title"), titleHighlight: str(fd, "titleHighlight"), subtitle: str(fd, "subtitle"), imageAlt: str(fd, "imageAlt") };
   for (let i = 0; i < 6; i++) {
     values[`hl${i}Title`] = str(fd, `hl${i}Title`);
     values[`hl${i}Text`] = str(fd, `hl${i}Text`);
   }
   let imagePath = fd.get("removeImage") === "on" ? null : currentPath;
+  let mobileImagePath = fd.get("removeMobileImage") === "on" ? null : currentMobilePath;
 
-  const file = fd.get("image");
-  let uploaded: string | null = null;
-  if (file instanceof File && file.size > 0) {
+  const uploads: string[] = [];
+  const cleanupUpload = async () => {
+    if (uploads.length) await supabase.storage.from(MEDIA_BUCKET).remove(uploads);
+  };
+  for (const field of ["image", "mobileImage"] as const) {
+    const file = fd.get(field);
+    if (!(file instanceof File) || file.size === 0) continue;
     const result = await uploadImage(file, "hero");
-    if ("error" in result) return { status: "error", fieldErrors: { image: [result.error] }, values };
-    uploaded = imagePath = result.path;
+    if ("error" in result) {
+      await cleanupUpload();
+      return { status: "error", fieldErrors: { [field]: [result.error] }, values };
+    }
+    uploads.push(result.path);
+    if (field === "image") imagePath = result.path;
+    else mobileImagePath = result.path;
   }
 
-  const hero = heroSchema.safeParse({ ...values, imagePath });
+  const hero = heroSchema.safeParse({ ...values, imagePath, mobileImagePath });
   const items = Array.from({ length: 6 }, (_, i) => ({ title: str(fd, `hl${i}Title`).trim(), text: str(fd, `hl${i}Text`).trim() }))
     .filter((h) => h.title || h.text);
   const highlights = highlightsSchema.safeParse({ items });
 
-  const cleanupUpload = async () => {
-    if (uploaded) await supabase.storage.from(MEDIA_BUCKET).remove([uploaded]);
-  };
   if (!hero.success) {
     await cleanupUpload();
     return invalid(hero.error, values);
@@ -275,8 +284,10 @@ export async function saveHomeSettings(_prev: FormState, fd: FormData): Promise<
     return failed();
   }
   // Hapus gambar lama setelah setting baru tersimpan.
-  if (currentPath && currentPath !== hero.data.imagePath) {
-    await supabase.storage.from(MEDIA_BUCKET).remove([currentPath]);
-  }
+  const stale = [
+    currentPath !== hero.data.imagePath ? currentPath : null,
+    currentMobilePath !== hero.data.mobileImagePath ? currentMobilePath : null,
+  ].filter((p): p is string => Boolean(p));
+  if (stale.length) await supabase.storage.from(MEDIA_BUCKET).remove(stale);
   return { status: "success", message: "Beranda disimpan." };
 }
