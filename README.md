@@ -23,7 +23,9 @@ npx tsc --noEmit
 npm run lint
 npm run test:unit    # logika murni (parser konten, validasi)
 npm run test:rls     # RLS terhadap database sungguhan
-# E2E (Chrome terpasang): jalankan server dulu
+npm run test:booking # booking engine: slot, concurrency, expire, batal, reschedule, transisi
+# E2E (Chrome terpasang): jalankan server BARU dulu (tes booking membuat katalog langsung via DB,
+# sehingga server yang sudah lama berjalan bisa menyajikan katalog lama dari cache)
 npm run build && npx next start -p 3123 &
 npm run test:e2e
 ```
@@ -71,3 +73,7 @@ Signup publik selalu menjadi `PATIENT`.
 - Fase 4 (dokter, layanan, jadwal): selesai. Jadwal mingguan yang tumpang tindih ditolak oleh
   exclusion constraint database. Dokter/layanan tidak dihapus, hanya dinonaktifkan.
   Semantik `schedule_exceptions` didokumentasikan di migration `20261201000600_schedules.sql`.
+- Fase 5 (booking engine): selesai. Slot dihitung oleh satu fungsi SQL (`private.compute_slots`) yang
+  dipakai untuk tampilan maupun validasi; `create_booking` atomik (advisory lock per dokter + exclusion
+  constraint). Pembayaran online (Midtrans) belum ada — booking non-ONSITE berstatus menunggu pembayaran
+  dan kedaluwarsa sesuai aturan.

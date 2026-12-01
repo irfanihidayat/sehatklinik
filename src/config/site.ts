@@ -25,7 +25,7 @@ export const legalNav: NavItem[] = [
 
 export const adminNav: NavItem[] = [
   { title: "Dashboard", href: "/admin", available: true },
-  { title: "Booking", href: "/admin/bookings", available: false },
+  { title: "Booking", href: "/admin/bookings", available: true },
   { title: "Pembayaran", href: "/admin/payments", available: false },
   { title: "Pasien", href: "/admin/patients", available: false },
   { title: "Dokter", href: "/admin/doctors", available: true },
@@ -40,13 +40,12 @@ export const adminNav: NavItem[] = [
 ];
 
 export const doctorNav: NavItem[] = [
-  { title: "Dashboard", href: "/doctor", available: true },
+  { title: "Appointment", href: "/doctor", available: true },
   { title: "Jadwal Saya", href: "/doctor/schedule", available: false },
-  { title: "Appointment", href: "/doctor/appointments", available: false },
 ];
 
 export const patientNav: NavItem[] = [
   { title: "Beranda", href: "/patient", available: true },
-  { title: "Booking Saya", href: "/patient/bookings", available: false },
+  { title: "Booking Saya", href: "/patient/bookings", available: true },
   { title: "Profil", href: "/patient/profile", available: false },
 ];

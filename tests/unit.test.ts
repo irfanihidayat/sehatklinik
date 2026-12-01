@@ -164,3 +164,97 @@ describe("tanggal & zona waktu", () => {
     assert.equal(toMinutes("08:30:00"), 510);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Booking (Fase 5)
+// ---------------------------------------------------------------------------
+import { allowedActions, effectiveStatus, type BookingFacts } from "../src/features/bookings/permissions.ts";
+import { allowedPaymentOptions, previewAmount } from "../src/features/bookings/payment-preview.ts";
+import { clinicDateOf, clinicTimeOf, dateRange, ISO_WITH_OFFSET } from "../src/features/bookings/time.ts";
+import { createBookingSchema } from "../src/features/bookings/schemas.ts";
+
+const now = new Date("2027-01-05T03:00:00Z"); // 10:00 WIB
+const rules = { allowPatientCancel: true, allowPatientReschedule: true, cancelBeforeMinutes: 720, rescheduleLimit: 1 };
+const facts = (o: Partial<BookingFacts>): BookingFacts => ({
+  status: "CONFIRMED", appointmentStart: "2027-01-07T02:00:00Z", expiresAt: null, rescheduleCount: 0,
+  appointmentDate: "2027-01-07", today: "2027-01-05", isAssignedDoctor: false, ...o,
+});
+
+describe("aksi booking per role", () => {
+  test("pasien: boleh batal & reschedule sebelum batas waktu", () => {
+    const a = allowedActions("PATIENT", facts({}), rules, now);
+    assert.equal(a.canCancel, true);
+    assert.equal(a.canReschedule, true);
+    assert.deepEqual(a.transitions, []);
+  });
+  test("pasien: lewat batas 12 jam → tidak boleh batal confirmed / reschedule", () => {
+    const a = allowedActions("PATIENT", facts({ appointmentStart: "2027-01-05T10:00:00Z" }), rules, now);
+    assert.equal(a.canCancel, false);
+    assert.equal(a.canReschedule, false);
+  });
+  test("pasien: batas reschedule tercapai; aturan klinik menonaktifkan pembatalan", () => {
+    assert.equal(allowedActions("PATIENT", facts({ rescheduleCount: 1 }), rules, now).canReschedule, false);
+    assert.equal(allowedActions("PATIENT", facts({}), { ...rules, allowPatientCancel: false }, now).canCancel, false);
+  });
+  test("pending yang lewat expires_at tampil sebagai EXPIRED tanpa aksi", () => {
+    const f = facts({ status: "PENDING_PAYMENT", expiresAt: "2027-01-05T02:59:00Z" });
+    assert.equal(effectiveStatus(f.status, f.expiresAt, now), "EXPIRED");
+    const a = allowedActions("PATIENT", f, rules, now);
+    assert.equal(a.canCancel || a.canReschedule, false);
+  });
+  test("staf: check-in hanya di hari H, no-show hanya setelah jam mulai", () => {
+    assert.deepEqual(allowedActions("RECEPTIONIST", facts({}), rules, now).transitions, []);
+    const todayFacts = facts({ appointmentDate: "2027-01-05", appointmentStart: "2027-01-05T04:00:00Z" });
+    assert.deepEqual(allowedActions("RECEPTIONIST", todayFacts, rules, now).transitions, ["CHECKED_IN"]);
+    const past = facts({ appointmentDate: "2027-01-05", appointmentStart: "2027-01-05T02:00:00Z" });
+    assert.deepEqual(allowedActions("ADMIN", past, rules, now).transitions, ["CHECKED_IN", "NO_SHOW"]);
+  });
+  test("dokter: hanya untuk appointment miliknya, hanya mulai/selesai", () => {
+    assert.deepEqual(allowedActions("DOCTOR", facts({ status: "CHECKED_IN", isAssignedDoctor: true }), rules, now).transitions, ["IN_PROGRESS"]);
+    assert.deepEqual(allowedActions("DOCTOR", facts({ status: "CHECKED_IN" }), rules, now).transitions, []);
+    const a = allowedActions("DOCTOR", facts({ status: "IN_PROGRESS", isAssignedDoctor: true }), rules, now);
+    assert.deepEqual(a.transitions, ["COMPLETED"]);
+    assert.equal(a.canCancel, false);
+  });
+  test("status akhir tidak punya aksi", () => {
+    for (const status of ["COMPLETED", "CANCELLED", "NO_SHOW", "EXPIRED"] as const) {
+      const a = allowedActions("ADMIN", facts({ status }), rules, now);
+      assert.equal(a.canCancel || a.canReschedule || a.transitions.length > 0, false, status);
+    }
+  });
+});
+
+describe("pratinjau pembayaran (cermin SQL)", () => {
+  test("opsi per mode", () => {
+    assert.deepEqual(allowedPaymentOptions("FULL_OR_DEPOSIT", false), ["FULL", "DEPOSIT"]);
+    assert.deepEqual(allowedPaymentOptions("FULL", true), ["FULL", "ONSITE"]);
+    assert.deepEqual(allowedPaymentOptions("ONSITE", true), ["ONSITE"]);
+    assert.deepEqual(allowedPaymentOptions("DEPOSIT_FIXED", false), ["DEPOSIT"]);
+  });
+  test("nominal DP", () => {
+    const r = { paymentMode: "FULL_OR_DEPOSIT", depositType: "PERCENTAGE" as const, depositValue: 50 };
+    assert.equal(previewAmount("DEPOSIT", 200000, r), 100000);
+    assert.equal(previewAmount("FULL", 200000, r), 200000);
+    assert.equal(previewAmount("DEPOSIT", 30000, { paymentMode: "DEPOSIT_FIXED", depositType: "PERCENTAGE", depositValue: 50000 }), 30000);
+  });
+});
+
+describe("waktu booking (WIB)", () => {
+  test("tanggal & jam klinik untuk instant UTC di sekitar tengah malam", () => {
+    assert.equal(clinicDateOf("2027-01-05T16:59:00Z"), "2027-01-05");
+    assert.equal(clinicDateOf("2027-01-05T17:00:00Z"), "2027-01-06");
+    assert.equal(clinicTimeOf("2027-01-05T01:30:00Z"), "08.30");
+  });
+  test("dateRange melewati batas bulan & tahun", () => {
+    assert.deepEqual(dateRange("2026-12-30", 4), ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]);
+  });
+  test("waktu booking wajib berzona eksplisit", () => {
+    assert.ok(ISO_WITH_OFFSET.test("2027-01-05T01:30:00+00:00"));
+    assert.ok(ISO_WITH_OFFSET.test("2027-01-05T08:30:00+07:00"));
+    assert.equal(ISO_WITH_OFFSET.test("2027-01-05T08:30:00"), false);
+    assert.equal(ISO_WITH_OFFSET.test("05/01/2027 08:30"), false);
+    const base = { serviceId: "00000000-0000-4000-8000-000000000001", doctorId: "00000000-0000-4000-8000-000000000002", paymentOption: "FULL", notes: "" };
+    assert.equal(createBookingSchema.safeParse({ ...base, start: "2027-01-05T08:30:00" }).success, false);
+    assert.ok(createBookingSchema.safeParse({ ...base, start: "2027-01-05T01:30:00+00:00" }).success);
+  });
+});

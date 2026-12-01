@@ -57,7 +57,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
 
   const role = profile.role as AppRole;
   const next = safeNextPath(formData.get("next"));
-  redirect(next && next.startsWith(homeForRole(role)) ? next : homeForRole(role));
+  // Kembali ke halaman asal hanya bila masih dalam area role tsb (pasien juga boleh ke alur booking).
+  const allowed = next && (next.startsWith(homeForRole(role)) || (role === "PATIENT" && /^\/booking(\?|$)/.test(next)));
+  redirect(allowed ? next : homeForRole(role));
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {

@@ -137,3 +137,26 @@ export async function getPublishedFaqs() {
   if (error) throw new Error(`Gagal memuat FAQ: ${error.message}`);
   return data;
 }
+
+/** Katalog untuk alur booking: layanan aktif beserta dokter aktif yang menanganinya. */
+export async function getBookingCatalog() {
+  "use cache";
+  cacheTag(TAGS.services, TAGS.doctors);
+  cacheLife("hours");
+  const { data, error } = await createPublicClient()
+    .from("services")
+    .select("id, name, slug, description, duration_minutes, price, doctor_services(doctors(id, full_name, specialty, photo_path, is_active))")
+    .eq("is_active", true)
+    .order("sort_order")
+    .order("name");
+  if (error) throw new Error(`Gagal memuat katalog booking: ${error.message}`);
+  return data
+    .map(({ doctor_services, ...s }) => ({
+      ...s,
+      doctors: doctor_services
+        .map((ds) => ds.doctors)
+        .filter((d): d is NonNullable<typeof d> => Boolean(d?.is_active))
+        .map((d) => ({ id: d.id, full_name: d.full_name, specialty: d.specialty, photo_path: d.photo_path })),
+    }))
+    .filter((s) => s.doctors.length > 0);
+}

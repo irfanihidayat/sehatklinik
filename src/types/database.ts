@@ -881,6 +881,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_booking: {
+        Args: { p_booking_id: string; p_reason?: string }
+        Returns: {
+          needs_refund: boolean
+        }[]
+      }
       count_active_bookings_on: {
         Args: {
           p_date: string
@@ -890,7 +896,41 @@ export type Database = {
         }
         Returns: number
       }
+      create_booking: {
+        Args: {
+          p_doctor_id: string
+          p_notes?: string
+          p_patient_id?: string
+          p_payment_option?: string
+          p_service_id: string
+          p_start: string
+        }
+        Returns: {
+          booking_code: string
+          booking_id: string
+        }[]
+      }
+      expire_overdue_bookings: { Args: never; Returns: number }
+      get_available_slots: {
+        Args: { p_date: string; p_doctor_id: string; p_service_id: string }
+        Returns: {
+          slot_end: string
+          slot_start: string
+        }[]
+      }
+      reschedule_booking: {
+        Args: { p_booking_id: string; p_new_start: string }
+        Returns: undefined
+      }
       time_to_minutes: { Args: { t: string }; Returns: number }
+      transition_booking_status: {
+        Args: {
+          p_booking_id: string
+          p_reason?: string
+          p_to: Database["public"]["Enums"]["booking_status"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "ADMIN" | "RECEPTIONIST" | "DOCTOR" | "PATIENT"

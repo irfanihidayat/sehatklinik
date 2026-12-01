@@ -27,7 +27,7 @@ export default async function ServiceDetailPage({ params }: PageProps<"/layanan/
       <div className="mx-auto flex max-w-6xl flex-wrap items-start gap-6 px-4 pt-8">
         <div className="flex items-center gap-2 text-sm"><Clock className="h-5 w-5 text-primary" aria-hidden /> Durasi {service.duration_minutes} menit</div>
         <div className="flex items-center gap-2 text-sm"><Wallet className="h-5 w-5 text-primary" aria-hidden /> Tarif {formatRupiah(service.price)}</div>
-        <BookingCta size="md" className="w-full sm:ml-auto sm:w-auto" />
+        <BookingCta size="md" serviceSlug={service.slug} className="w-full sm:ml-auto sm:w-auto" />
       </div>
       <Section title="Dokter yang menangani">
         {service.doctors.length ? (

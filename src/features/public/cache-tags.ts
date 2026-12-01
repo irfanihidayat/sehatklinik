@@ -6,4 +6,5 @@ export const TAGS = {
   faqs: "cms-faqs",
   services: "catalog-services",
   doctors: "catalog-doctors",
+  rules: "clinic-rules",
 } as const;

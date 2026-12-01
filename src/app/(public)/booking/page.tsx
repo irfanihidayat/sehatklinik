@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getBookingCatalog } from "@/features/public/queries";
+import { getBookingRules } from "@/features/bookings/rules";
+import { getPatientContext } from "@/features/bookings/queries";
+import { todayInClinic } from "@/features/schedules/logic";
+import { ISO_WITH_OFFSET } from "@/features/bookings/time";
+import { BookingWizard, type WizardContext } from "@/components/booking/booking-wizard";
+import { PageIntro } from "@/components/public/section";
+import { Alert } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = { title: "Booking", description: "Buat janji temu dengan dokter secara online." };
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+async function BookingLoader({ searchParams }: { searchParams: PageProps<"/booking">["searchParams"] }) {
+  await connection(); // "hari ini" & sesi dihitung per request
+  const [sp, services, rules, ctx] = await Promise.all([searchParams, getBookingCatalog(), getBookingRules(), getPatientContext()]);
+
+  if (!rules.bookingEnabled) {
+    return <Alert tone="warning" title="Booking online sedang ditutup">Silakan hubungi klinik untuk membuat janji temu.</Alert>;
+  }
+
+  const context: WizardContext = !ctx
+    ? { kind: "anonymous" }
+    : ctx.profile.role !== "PATIENT"
+      ? { kind: "not-patient" }
+      : { kind: "patient", profileName: ctx.profile.fullName, patient: ctx.patient };
+  const start = one(sp.mulai);
+
+  return (
+    <BookingWizard
+      services={services}
+      rules={rules}
+      today={todayInClinic()}
+      context={context}
+      initial={{
+        serviceSlug: one(sp.layanan),
+        doctorId: one(sp.dokter),
+        start: start && ISO_WITH_OFFSET.test(start) ? start : undefined,
+      }}
+    />
+  );
+}
+
+export default function BookingPage(props: PageProps<"/booking">) {
+  return (
+    <>
+      <PageIntro title="Booking janji temu" intro="Pilih layanan, dokter, dan jadwal yang tersedia." />
+      <section className="mx-auto max-w-3xl px-4 py-10">
+        <Suspense fallback={<Skeleton className="h-96" />}>
+          <BookingLoader searchParams={props.searchParams} />
+        </Suspense>
+      </section>
+    </>
+  );
+}
