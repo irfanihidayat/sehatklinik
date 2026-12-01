@@ -42,8 +42,21 @@ src/
   lib/utils.ts          cn(), CLINIC_TIMEZONE
 ```
 
+## Database (Supabase)
+
+```bash
+npx supabase login                       # sekali, di terminal biasa (butuh TTY)
+npx supabase link --project-ref <ref>    # sekali
+npm run db:push      # terapkan migrations + seed ke project ter-link
+npm run db:types     # regenerasi src/types/database.ts
+npm run test:rls     # uji RLS dengan user per role (membuat & menghapus data uji)
+npm run create-staff -- admin@klinik.id ADMIN "Nama Admin"   # buat akun staf
+```
+
+Role disimpan di `profiles.role` dan hanya ditentukan lewat `app_metadata.app_role` (service role).
+Signup publik selalu menjadi `PATIENT`.
+
 ## Status
 
 - Fase 1 (fondasi & design system): selesai.
-- **Belum ada autentikasi** — rute `/admin`, `/doctor`, `/patient` belum dilindungi dan hanya berisi placeholder tanpa data. Proteksi role dibuat di Fase 2.
-# sehatklinik
+- Fase 2 (schema, auth, RLS): selesai. 30/30 tes RLS lulus.
