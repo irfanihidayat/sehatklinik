@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ContentPending } from "../content-pending";
+import { CmsPage, cmsPageMetadata } from "../cms-page";
 
-export const metadata: Metadata = { title: "Kebijakan Privasi" };
+export const generateMetadata = () => cmsPageMetadata("kebijakan-privasi", "Kebijakan Privasi");
 
 export default function Page() {
-  return <ContentPending title="Kebijakan Privasi" intro="Cara kami mengelola dan melindungi data pribadi Anda." />;
+  return <CmsPage slug="kebijakan-privasi" fallbackTitle="Kebijakan Privasi" intro="Cara kami mengelola dan melindungi data pribadi Anda." />;
 }

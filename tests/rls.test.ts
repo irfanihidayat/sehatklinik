@@ -96,6 +96,9 @@ before(async () => {
 });
 
 after(async () => {
+  await admin.from("faqs").delete().like("question", `rls-test ${runId}%`);
+  await admin.from("site_pages").delete().like("slug", `rls-test-${runId}%`);
+  await admin.storage.from("public-media").remove([`hero/rls-test-${runId}-admin.png`, `hero/rls-test-${runId}-recep.png`]);
   await admin.from("payments").delete().like("gateway_order_id", `RLS-${runId}-%`);
   await admin.from("bookings").delete().like("booking_code", `RLS-${runId}-%`);
   await admin.from("services").delete().like("slug", `rls-test-%${runId}`);
@@ -257,5 +260,72 @@ describe("database constraints", () => {
   test("perubahan status booking tercatat di history", async () => {
     const { data } = await admin.from("booking_status_history").select("to_status").eq("booking_id", ids.bookingA);
     assert.ok(data!.some((r) => r.to_status === "PENDING_PAYMENT"));
+  });
+});
+
+describe("CMS", () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+  before(async () => {
+    const f = await admin.from("faqs").insert([
+      { question: `rls-test ${runId} published`, answer: "a", is_published: true },
+      { question: `rls-test ${runId} draft`, answer: "b", is_published: false },
+    ]);
+    const p = await admin.from("site_pages").insert([
+      { slug: `rls-test-${runId}-pub`, title: "pub", status: "PUBLISHED" },
+      { slug: `rls-test-${runId}-draft`, title: "draft", status: "DRAFT" },
+    ]);
+    assert.ifError(f.error); assert.ifError(p.error);
+  });
+
+  test("publik hanya melihat FAQ & halaman yang terbit", async () => {
+    const f = await anon.from("faqs").select("question").like("question", `rls-test ${runId}%`);
+    assert.deepEqual(f.data!.map((r) => r.question), [`rls-test ${runId} published`]);
+    const p = await anon.from("site_pages").select("slug").like("slug", `rls-test-${runId}%`);
+    assert.deepEqual(p.data!.map((r) => r.slug), [`rls-test-${runId}-pub`]);
+  });
+
+  test("published_at terisi otomatis saat terbit", async () => {
+    const { data } = await admin.from("site_pages").select("published_at").eq("slug", `rls-test-${runId}-pub`).single();
+    assert.ok(data!.published_at);
+  });
+
+  test("resepsionis & pasien tidak dapat menulis konten CMS", async () => {
+    for (const c of [receptionist, patientA]) {
+      const f = await c.from("faqs").insert({ question: `rls-test ${runId} hack`, answer: "x", is_published: true });
+      assert.ok(f.error);
+      await c.from("site_pages").update({ title: "hacked" }).eq("slug", `rls-test-${runId}-pub`);
+      await c.from("site_settings").update({ value_json: { hacked: true } }).eq("key", "home.hero");
+    }
+    const page = await admin.from("site_pages").select("title").eq("slug", `rls-test-${runId}-pub`).single();
+    assert.equal(page.data!.title, "pub");
+    const hero = await admin.from("site_settings").select("value_json").eq("key", "home.hero").single();
+    assert.ok(!(hero.data!.value_json as Record<string, unknown>).hacked);
+  });
+
+  test("admin dapat mengelola FAQ", async () => {
+    const { error } = await adminUser.from("faqs").insert({ question: `rls-test ${runId} by admin`, answer: "x" });
+    assert.ifError(error);
+  });
+
+  test("halaman sistem tidak dapat dihapus, bahkan oleh admin", async () => {
+    const { error } = await adminUser.from("site_pages").delete().eq("slug", "tentang");
+    assert.ok(error);
+    const { data } = await admin.from("site_pages").select("id").eq("slug", "tentang");
+    assert.equal(data!.length, 1);
+  });
+
+  test("hanya admin yang dapat upload ke bucket media", async () => {
+    const r = await receptionist.storage.from("public-media").upload(`hero/rls-test-${runId}-recep.png`, png, { contentType: "image/png" });
+    assert.ok(r.error, "resepsionis seharusnya ditolak");
+    const p = await patientA.storage.from("public-media").upload(`hero/rls-test-${runId}-recep.png`, png, { contentType: "image/png" });
+    assert.ok(p.error, "pasien seharusnya ditolak");
+    const a = await adminUser.storage.from("public-media").upload(`hero/rls-test-${runId}-admin.png`, png, { contentType: "image/png" });
+    assert.ifError(a.error);
+  });
+
+  test("bucket menolak tipe file selain gambar", async () => {
+    const { error } = await adminUser.storage.from("public-media").upload(`hero/rls-test-${runId}.html`, new TextEncoder().encode("<script>"), { contentType: "text/html" });
+    assert.ok(error);
   });
 });

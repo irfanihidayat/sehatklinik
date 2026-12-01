@@ -365,6 +365,36 @@ export type Database = {
           },
         ]
       }
+      faqs: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          is_published: boolean
+          question: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notification_logs: {
         Row: {
           attempt_count: number
@@ -777,6 +807,7 @@ export type Database = {
           content_json: Json
           created_at: string
           id: string
+          is_system: boolean
           meta_description: string | null
           meta_title: string | null
           published_at: string | null
@@ -789,6 +820,7 @@ export type Database = {
           content_json?: Json
           created_at?: string
           id?: string
+          is_system?: boolean
           meta_description?: string | null
           meta_title?: string | null
           published_at?: string | null
@@ -801,6 +833,7 @@ export type Database = {
           content_json?: Json
           created_at?: string
           id?: string
+          is_system?: boolean
           meta_description?: string | null
           meta_title?: string | null
           published_at?: string | null

@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { legalNav, publicNav, siteConfig } from "@/config/site";
+import { legalNav, publicNav } from "@/config/site";
+import { getSettings } from "@/features/public/queries";
 import { Logo } from "./logo";
 
-export function PublicFooter() {
+export async function PublicFooter() {
+  const { clinic, seo } = await getSettings();
   return (
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div className="space-y-3">
           <Logo />
-          <p className="text-sm text-muted">{siteConfig.description}</p>
+          <p className="text-sm text-muted">{seo.description}</p>
+          {clinic.address ? <p className="whitespace-pre-line text-sm text-muted">{clinic.address}</p> : null}
         </div>
         <nav aria-label="Navigasi footer">
           <p className="mb-3 text-sm font-semibold">Klinik</p>

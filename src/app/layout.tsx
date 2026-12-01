@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { siteConfig } from "@/config/site";
+import { getSettings } from "@/features/public/queries";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -8,10 +8,13 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
-  description: siteConfig.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo, clinic } = await getSettings();
+  return {
+    title: { default: seo.title, template: `%s · ${clinic.name}` },
+    description: seo.description,
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

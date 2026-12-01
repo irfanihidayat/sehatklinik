@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { homeForRole, type AppRole } from "./roles";
 
@@ -16,6 +17,9 @@ export type SessionProfile = {
  * Identitas berasal dari JWT yang diverifikasi (getClaims), role dari tabel profiles — bukan dari browser.
  */
 export const getSessionProfile = cache(async (): Promise<SessionProfile | null> => {
+  // Otorisasi selalu dievaluasi per request (tidak pernah ikut prerender/prefetch).
+  // Juga mencegah Supabase memanggil Date.now() saat prerender (cek kedaluwarsa token).
+  await connection();
   const supabase = await createClient();
   const { data: claims, error } = await supabase.auth.getClaims();
   if (error || !claims?.claims.sub) return null;

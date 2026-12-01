@@ -31,7 +31,7 @@ export const adminNav: NavItem[] = [
   { title: "Dokter", href: "/admin/doctors", available: false },
   { title: "Layanan", href: "/admin/services", available: false },
   { title: "Jadwal Dokter", href: "/admin/schedules", available: false },
-  { title: "Website CMS", href: "/admin/cms", available: false },
+  { title: "Website CMS", href: "/admin/cms", available: true },
   { title: "Template WhatsApp", href: "/admin/whatsapp", available: false },
   { title: "Aturan", href: "/admin/rules", available: false },
   { title: "Pengguna", href: "/admin/users", available: false },

@@ -17,12 +17,7 @@ insert into public.clinic_rules (key, value_json, description) values
   ('allow_pay_at_clinic', 'false', 'Izinkan bayar di klinik')
 on conflict (key) do nothing;
 
-insert into public.site_settings (key, value_json, is_public) values
-  ('clinic.name', '"SehatKlinik"', true),
-  ('clinic.address', '"[DEMO] Alamat klinik belum diisi"', true),
-  ('clinic.phone', '""', true),
-  ('clinic.timezone', '"Asia/Jakarta"', true)
-on conflict (key) do nothing;
+-- site_settings (clinic.profile, home.*, seo.default) dibuat di migration 20261201000500_cms.sql
 
 -- Template notifikasi (docs/WHATSAPP_CMS_RULES.md §2–3)
 insert into public.notification_templates (key, name, body) values

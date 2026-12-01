@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ContentPending } from "../content-pending";
+import { CmsPage, cmsPageMetadata } from "../cms-page";
 
-export const metadata: Metadata = { title: "Tentang Klinik" };
+export const generateMetadata = () => cmsPageMetadata("tentang", "Tentang Klinik");
 
 export default function Page() {
-  return <ContentPending title="Tentang Klinik" intro="Informasi mengenai klinik kami." />;
+  return <CmsPage slug="tentang" fallbackTitle="Tentang Klinik" intro="Informasi mengenai klinik kami." />;
 }

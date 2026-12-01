@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ContentPending } from "../content-pending";
+import { CmsPage, cmsPageMetadata } from "../cms-page";
 
-export const metadata: Metadata = { title: "Syarat & Ketentuan" };
+export const generateMetadata = () => cmsPageMetadata("syarat-ketentuan", "Syarat & Ketentuan");
 
 export default function Page() {
-  return <ContentPending title="Syarat & Ketentuan" intro="Ketentuan penggunaan layanan booking online." />;
+  return <CmsPage slug="syarat-ketentuan" fallbackTitle="Syarat & Ketentuan" intro="Ketentuan penggunaan layanan booking online." />;
 }

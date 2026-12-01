@@ -21,6 +21,11 @@ npm run dev                  # http://localhost:3000
 npm run build        # juga menghasilkan route types untuk typecheck
 npx tsc --noEmit
 npm run lint
+npm run test:unit    # logika murni (parser konten, validasi)
+npm run test:rls     # RLS terhadap database sungguhan
+# E2E (Chrome terpasang): jalankan server dulu
+npm run build && npx next start -p 3123 &
+npm run test:e2e
 ```
 
 > `npx tsc --noEmit` membutuhkan route types dari `next build`/`next dev` (`LayoutProps<"/admin">` dll.).
@@ -59,4 +64,7 @@ Signup publik selalu menjadi `PATIENT`.
 ## Status
 
 - Fase 1 (fondasi & design system): selesai.
-- Fase 2 (schema, auth, RLS): selesai. 30/30 tes RLS lulus.
+- Fase 2 (schema, auth, RLS): selesai.
+- Fase 3 (website publik & CMS): selesai. Konten CMS memakai format teks sederhana
+  (`## judul`, `- daftar`) yang dirender sebagai elemen React — tidak ada HTML dari CMS.
+  Gambar disimpan di bucket Supabase `public-media` (hanya ADMIN yang dapat upload).

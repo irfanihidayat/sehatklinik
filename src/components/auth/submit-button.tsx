@@ -1,13 +1,7 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
-import { Button } from "@/components/ui/button";
+import { SubmitButton as BaseSubmitButton } from "@/components/forms/submit-button";
 
 export function SubmitButton({ children, pendingText = "Memproses…" }: { children: React.ReactNode; pendingText?: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" className="w-full" disabled={pending} aria-busy={pending}>
-      {pending ? pendingText : children}
-    </Button>
-  );
+  return <BaseSubmitButton className="w-full" pendingText={pendingText}>{children}</BaseSubmitButton>;
 }
