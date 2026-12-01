@@ -14,6 +14,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { chromium, type Browser, type Page } from "playwright-core";
+import { assertServerDryRun } from "./e2e-guard.ts";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3123";
@@ -53,6 +54,8 @@ const payState = async () => {
 };
 
 before(async () => {
+  browser = await chromium.launch({ channel: "chrome" });
+  await assertServerDryRun(browser, BASE); // jangan kirim WhatsApp sungguhan ke nomor rekaan
   const svc = await admin.from("services").insert({ name: `E2E Bayar ${runId}`, slug: `e2e-pay-${runId}`, duration_minutes: 30, price: 125000 }).select("id").single();
   const doc = await admin.from("doctors").insert({ full_name: `dr. E2E Bayar ${runId}`, specialty: "Uji" }).select("id").single();
   assert.ifError(svc.error); assert.ifError(doc.error);
@@ -74,7 +77,6 @@ before(async () => {
   assert.ifError(bk.error);
   ids.booking = (bk.data as { booking_id: string }[])[0].booking_id;
 
-  browser = await chromium.launch({ channel: "chrome" });
   page = await browser.newPage();
   await page.goto(`${BASE}/masuk`);
   await page.getByLabel("Email").fill(email);

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { midtransConfig } from "@/server/integrations/payment/midtrans";
 import { ORDER_ID_RE, verifySignature, type MidtransStatusPayload } from "@/server/integrations/payment/midtrans-core";
 import { recordInvalidNotification, syncPaymentFromGateway } from "@/server/payments";
+import { kickOutbox } from "@/server/notifications";
 
 const MAX_BODY = 32 * 1024;
 
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await syncPaymentFromGateway(String(payload.order_id), "notification");
+    if (result.startsWith("APPLIED_") || result === "PAID_BOOKING_CLOSED") kickOutbox();
     // 200 untuk semua hasil yang sudah diproses (termasuk duplikat/abaikan) agar Midtrans berhenti mengirim ulang.
     return NextResponse.json({ result });
   } catch (e) {

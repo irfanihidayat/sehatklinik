@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getSessionProfile, requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { writeAudit } from "@/server/audit";
+import { kickOutbox } from "@/server/notifications";
 import type { FormState } from "@/features/auth/form-state";
 import { bookingErrorMessage } from "./errors";
 import { cancelSchema, createBookingSchema, patientProfileSchema, rescheduleSchema, transitionSchema } from "./schemas";
@@ -55,7 +56,8 @@ export async function createBooking(_prev: FormState, fd: FormData): Promise<For
     }
     return fail(bookingErrorMessage(error?.message));
   }
-  // Notifikasi "booking dibuat" ditambahkan di Fase 7 (outbox) setelah transaksi ini commit.
+  // Notifikasi sudah diantrekan oleh trigger di transaksi yang sama; kirim setelah respons.
+  kickOutbox();
   redirect(`/patient/bookings/${data[0].booking_id}?baru=1`);
 }
 
@@ -104,6 +106,7 @@ export async function cancelBooking(_prev: FormState, fd: FormData): Promise<For
   if (STAFF.includes(actor.role as (typeof STAFF)[number])) {
     await writeAudit({ actorId: actor.id, action: "booking.cancel", entityType: "bookings", entityId: parsed.data.bookingId, after: { reason: parsed.data.reason } });
   }
+  kickOutbox();
   refresh();
   const needsRefund = data?.[0]?.needs_refund;
   return {
@@ -130,6 +133,7 @@ export async function rescheduleBooking(_prev: FormState, fd: FormData): Promise
   if (STAFF.includes(actor.role as (typeof STAFF)[number])) {
     await writeAudit({ actorId: actor.id, action: "booking.reschedule", entityType: "bookings", entityId: parsed.data.bookingId, after: { start: parsed.data.start } });
   }
+  kickOutbox();
   refresh();
   return { status: "success", message: "Jadwal booking berhasil diubah." };
 }

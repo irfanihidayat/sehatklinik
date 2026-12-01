@@ -402,12 +402,16 @@ export type Database = {
           channel: string
           created_at: string
           destination_masked: string | null
+          event_key: string | null
           id: string
           idempotency_key: string
           last_error: string | null
+          locked_at: string | null
           next_attempt_at: string | null
           patient_id: string | null
+          provider: string | null
           provider_message_id: string | null
+          scheduled_for: string
           sent_at: string | null
           status: Database["public"]["Enums"]["notification_status"]
           template_key: string
@@ -419,12 +423,16 @@ export type Database = {
           channel?: string
           created_at?: string
           destination_masked?: string | null
+          event_key?: string | null
           id?: string
           idempotency_key: string
           last_error?: string | null
+          locked_at?: string | null
           next_attempt_at?: string | null
           patient_id?: string | null
+          provider?: string | null
           provider_message_id?: string | null
+          scheduled_for?: string
           sent_at?: string | null
           status?: Database["public"]["Enums"]["notification_status"]
           template_key: string
@@ -436,12 +444,16 @@ export type Database = {
           channel?: string
           created_at?: string
           destination_masked?: string | null
+          event_key?: string | null
           id?: string
           idempotency_key?: string
           last_error?: string | null
+          locked_at?: string | null
           next_attempt_at?: string | null
           patient_id?: string | null
+          provider?: string | null
           provider_message_id?: string | null
+          scheduled_for?: string
           sent_at?: string | null
           status?: Database["public"]["Enums"]["notification_status"]
           template_key?: string
@@ -917,6 +929,27 @@ export type Database = {
           needs_refund: boolean
         }[]
       }
+      claim_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempt_count: number
+          booking_id: string
+          event_key: string
+          id: string
+          patient_id: string
+          template_key: string
+        }[]
+      }
+      complete_notification: {
+        Args: {
+          p_error: string
+          p_id: string
+          p_outcome: string
+          p_provider: string
+          p_provider_message_id: string
+        }
+        Returns: Database["public"]["Enums"]["notification_status"]
+      }
       count_active_bookings_on: {
         Args: {
           p_date: string
@@ -972,6 +1005,7 @@ export type Database = {
         Args: { p_booking_id: string; p_new_start: string }
         Returns: undefined
       }
+      retry_notification: { Args: { p_id: string }; Returns: undefined }
       time_to_minutes: { Args: { t: string }; Returns: number }
       transition_booking_status: {
         Args: {
@@ -999,6 +1033,8 @@ export type Database = {
         | "SENT"
         | "FAILED"
         | "PERMANENT_FAILURE"
+        | "SKIPPED"
+        | "SIMULATED"
       page_status: "DRAFT" | "PUBLISHED"
       payment_status:
         | "UNPAID"
@@ -1154,6 +1190,8 @@ export const Constants = {
         "SENT",
         "FAILED",
         "PERMANENT_FAILURE",
+        "SKIPPED",
+        "SIMULATED",
       ],
       page_status: ["DRAFT", "PUBLISHED"],
       payment_status: [

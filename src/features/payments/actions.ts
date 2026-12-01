@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { writeAudit } from "@/server/audit";
 import { createSnapTransaction } from "@/server/integrations/payment/midtrans";
 import { syncPaymentFromGateway } from "@/server/payments";
+import { kickOutbox } from "@/server/notifications";
 import { bookingErrorMessage } from "@/features/bookings/errors";
 import type { FormState } from "@/features/auth/form-state";
 
@@ -49,6 +50,7 @@ export async function startPayment(bookingId: string): Promise<StartPaymentResul
   }
   // Disimpan via service role (payments tidak memiliki policy UPDATE untuk client).
   await createAdminClient().from("payments").update({ snap_token: snap.token, snap_redirect_url: snap.redirectUrl }).eq("id", p.payment_id);
+  kickOutbox(); // instruksi pembayaran (diantrekan trigger saat snap_token tersimpan)
   return { ok: true, token: snap.token, redirectUrl: snap.redirectUrl };
 }
 
@@ -75,7 +77,10 @@ export async function syncBookingPayment(bookingId: string): Promise<{ changed: 
       console.error("[payment] sync gagal", { orderId: pay.gateway_order_id, actor: profile.id, error: (e as Error).message });
     }
   }
-  if (changed) refresh();
+  if (changed) {
+    kickOutbox();
+    refresh();
+  }
   return { changed };
 }
 

@@ -302,3 +302,33 @@ describe("Midtrans: signature & payload", () => {
     assert.equal(ORDER_ID_RE.test("../etc"), false);
   });
 });
+
+// ---------------------------------------------------------------------------
+// WhatsApp (Fase 7)
+// ---------------------------------------------------------------------------
+import { extractVariables, renderTemplate, SAMPLE_VALUES, validateTemplate } from "../src/features/notifications/template.ts";
+import { normalizePhone } from "../src/features/notifications/phone.ts";
+
+describe("template WhatsApp", () => {
+  test("hanya variabel terdaftar yang diizinkan", () => {
+    assert.deepEqual(validateTemplate("Halo {{patient_name}}, kode {{booking_code}}"), []);
+    assert.match(validateTemplate("Halo {{patient_name}} {{diagnosis}}").join(), /diagnosis/);
+    assert.match(validateTemplate("Halo {{patient_name").join(), /tidak ditutup/);
+    assert.match(validateTemplate("   ").join(), /wajib/);
+    assert.match(validateTemplate("x".repeat(1001)).join(), /Maksimal/);
+  });
+  test("render mengganti variabel, mengabaikan spasi di dalam kurung", () => {
+    assert.equal(renderTemplate("Hai {{ patient_name }}!", SAMPLE_VALUES), "Hai Budi Santoso!");
+    assert.deepEqual(extractVariables("{{a}} {{b}} {{a}}"), ["a", "b"]);
+  });
+  test("nilai variabel dibersihkan (tanpa kontrol/baris baru, panjang dibatasi) dan tidak dievaluasi", () => {
+    const out = renderTemplate("{{patient_name}}", { ...SAMPLE_VALUES, patient_name: "A\nB\u0000C ${process.exit()} {{booking_code}}" });
+    assert.equal(out, "A B C ${process.exit()} {{booking_code}}", "nilai tidak di-render ulang sebagai template");
+    assert.equal(renderTemplate("{{clinic_name}}", { ...SAMPLE_VALUES, clinic_name: "x".repeat(500) }).length, 200);
+  });
+  test("normalisasi nomor", () => {
+    assert.equal(normalizePhone("0812-3456-7890"), "6281234567890");
+    assert.equal(normalizePhone("+6281234567890"), "6281234567890");
+    assert.equal(normalizePhone("123"), null);
+  });
+});

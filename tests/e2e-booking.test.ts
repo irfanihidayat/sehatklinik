@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type Page } from "playwright-core";
+import { assertServerDryRun } from "./e2e-guard.ts";
 import { createClient } from "@supabase/supabase-js";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3123";
@@ -43,6 +44,8 @@ async function login(page: Page, email: string, next?: string) {
 const jakartaHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false }).format(new Date()));
 
 before(async () => {
+  browser = await chromium.launch({ channel: "chrome" });
+  await assertServerDryRun(browser, BASE); // jangan kirim WhatsApp sungguhan ke nomor rekaan
   const svc = await admin.from("services").insert({ name: `E2E Konsultasi ${runId}`, slug: serviceSlug, duration_minutes: 30, price: 150000 }).select("id").single();
   assert.ifError(svc.error);
   ids.service = svc.data!.id;
@@ -55,7 +58,6 @@ before(async () => {
     [0, 1, 2, 3, 4, 5, 6].map((d) => ({ doctor_id: ids.doctor, day_of_week: d, start_time: "08:00", end_time: "17:00", slot_interval_minutes: 30 })),
   );
   assert.ifError(sched.error);
-  browser = await chromium.launch({ channel: "chrome" });
 });
 
 after(async () => {

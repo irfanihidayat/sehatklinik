@@ -25,9 +25,12 @@ npm run test:unit    # logika murni (parser konten, validasi)
 npm run test:rls     # RLS terhadap database sungguhan
 npm run test:booking # booking engine: slot, concurrency, expire, batal, reschedule, transisi
 npm run test:payment # status pembayaran: idempotensi, urutan acak, nominal, refund manual
+npm run test:notification # outbox WhatsApp: trigger, idempotensi, pengingat, klaim paralel, retry
 # E2E (Chrome terpasang): jalankan server BARU dulu (tes booking membuat katalog langsung via DB,
 # sehingga server yang sudah lama berjalan bisa menyajikan katalog lama dari cache)
-npm run build && npx next start -p 3123 &
+export E2E_CRON_SECRET="e2e-$(openssl rand -hex 16)"
+# WHATSAPP_DRY_RUN=true WAJIB: data uji memakai nomor rekaan; tanpa ini pesan sungguhan akan terkirim.
+npm run build && WHATSAPP_DRY_RUN=true CRON_SECRET="$E2E_CRON_SECRET" npx next start -p 3123 &
 npm run test:e2e
 ```
 
@@ -78,6 +81,7 @@ Signup publik selalu menjadi `PATIENT`.
   dipakai untuk tampilan maupun validasi; `create_booking` atomik (advisory lock per dokter + exclusion
   constraint).
 - Fase 6 (Midtrans Sandbox): selesai. Lihat bagian "Pembayaran" di bawah.
+- Fase 7 (WhatsApp): selesai. Lihat bagian "Notifikasi WhatsApp" di bawah.
 
 ## Pembayaran (Midtrans)
 
@@ -92,3 +96,16 @@ Signup publik selalu menjadi `PATIENT`.
 - Refund: hanya pencatatan refund manual oleh ADMIN (tidak memanggil API refund gateway).
 - Sebelum production: verifikasi base URL Get Status production (`https://api.midtrans.com` belum
   terkonfirmasi di dokumentasi yang dibaca) dan uji ulang end-to-end.
+
+## Notifikasi WhatsApp
+
+- Env: `WHATSAPP_PROVIDER=fonnte`, `WHATSAPP_API_TOKEN` (server-only), `WHATSAPP_API_URL` (opsional,
+  default `https://api.fonnte.com`). **Tanpa token = mode simulasi**: pesan tidak dikirim dan log
+  berstatus "Simulasi (tidak dikirim)". `WHATSAPP_DRY_RUN=true` memaksa simulasi walau token ada
+  (wajib untuk server pengujian).
+- Outbox: trigger database mengantrekan notifikasi pada transaksi yang sama dengan perubahan booking/
+  pembayaran (idempotency key unik). Worker memproses setelah respons (`after()`) dan lewat cron.
+- Cron: `GET|POST /api/cron/notifications` dengan header `Authorization: Bearer $CRON_SECRET`
+  (min. 16 karakter). Wajib dijadwalkan (mis. tiap 5 menit) agar pengingat H-1/hari H terkirim.
+- "Diterima provider" berarti pesan masuk antrean Fonnte, bukan bukti diterima di ponsel pasien.
+- Provider lain (WhatsApp Cloud API) belum diimplementasikan.
