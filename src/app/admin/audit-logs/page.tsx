@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ScrollText } from "lucide-react";
+import { ChevronLeft, ChevronRight, Filter, ScrollText } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Label, Select } from "@/components/ui/form";
 import { PageHeader } from "@/components/ui/page-header";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { DataView } from "@/components/admin/data-view";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Audit log" };
@@ -42,40 +42,54 @@ export default async function AuditLogsPage({ searchParams }: PageProps<"/admin/
             {ENTITIES.map((e) => <option key={e} value={e}>{e}</option>)}
           </Select>
         </div>
-        <button type="submit" className={buttonVariants({ variant: "outline" })}>Terapkan</button>
+        <button type="submit" className={buttonVariants({ variant: "outline" })}><Filter className="h-4 w-4" aria-hidden /> Terapkan</button>
       </form>
       {!data.length ? (
         <EmptyState icon={ScrollText} title="Belum ada catatan" />
       ) : (
-        <Table>
-          <THead><TR><TH>Waktu</TH><TH>Pelaku</TH><TH>Aksi</TH><TH>Entitas</TH><TH>Detail</TH></TR></THead>
-          <TBody>
-            {data.map((l) => (
-              <TR key={l.id}>
-                <TD className="whitespace-nowrap text-xs">{formatDateTime(l.created_at)}</TD>
-                <TD className="text-sm">{l.profiles?.full_name || "—"}</TD>
-                <TD className="font-mono text-xs">{l.action}</TD>
-                <TD className="text-xs">{l.entity_type}<span className="block max-w-40 truncate font-mono text-muted" title={l.entity_id ?? ""}>{l.entity_id}</span></TD>
-                <TD>
-                  {l.before_json || l.after_json ? (
-                    <details className="text-xs">
-                      <summary className="cursor-pointer text-primary">Lihat</summary>
-                      <pre className="mt-1 max-h-48 max-w-md overflow-auto whitespace-pre-wrap break-all rounded bg-mint/40 p-2">
-                        {JSON.stringify({ sebelum: l.before_json, sesudah: l.after_json }, null, 2)}
-                      </pre>
-                    </details>
-                  ) : "—"}
-                </TD>
-              </TR>
-            ))}
-          </TBody>
-        </Table>
+        <DataView
+          storageKey="admin-audit-logs"
+          columns={[
+            { key: "time", label: "Waktu", className: "whitespace-nowrap text-xs" },
+            { key: "actor", label: "Pelaku", className: "text-sm" },
+            { key: "action", label: "Aksi", className: "font-mono text-xs", hideInCard: true },
+            { key: "entity", label: "Entitas", className: "text-xs" },
+            { key: "detail", label: "Detail" },
+          ]}
+          rows={data.map((l) => ({
+            id: l.id,
+            label: `${l.action} ${formatDateTime(l.created_at)}`,
+            title: <span className="font-mono text-xs">{l.action}</span>,
+            cells: {
+              time: formatDateTime(l.created_at),
+              actor: l.profiles?.full_name || "—",
+              action: l.action,
+              entity: <>{l.entity_type}<span className="block max-w-40 truncate font-mono text-muted" title={l.entity_id ?? ""}>{l.entity_id}</span></>,
+              detail: l.before_json || l.after_json ? (
+                <details className="text-xs">
+                  <summary className="cursor-pointer text-primary">Lihat</summary>
+                  <pre className="mt-1 max-h-48 max-w-md overflow-auto whitespace-pre-wrap break-all rounded bg-mint/40 p-2">
+                    {JSON.stringify({ sebelum: l.before_json, sesudah: l.after_json }, null, 2)}
+                  </pre>
+                </details>
+              ) : "—",
+            },
+            csv: {
+              Waktu: formatDateTime(l.created_at),
+              Pelaku: l.profiles?.full_name || "",
+              Aksi: l.action,
+              Entitas: l.entity_type,
+              "ID entitas": l.entity_id ?? "",
+              Detail: l.before_json || l.after_json ? JSON.stringify({ sebelum: l.before_json, sesudah: l.after_json }) : "",
+            },
+          }))}
+        />
       )}
       <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
         <span className="text-muted">{count ?? 0} catatan · halaman {page} dari {pages}</span>
         <span className="flex gap-2">
-          {page > 1 ? <Link href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Sebelumnya</Link> : null}
-          {page < pages ? <Link href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya</Link> : null}
+          {page > 1 ? <Link href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+          {page < pages ? <Link href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
         </span>
       </nav>
     </div>

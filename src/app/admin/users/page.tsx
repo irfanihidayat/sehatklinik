@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { ChevronLeft, ChevronRight, UserCheck, UserX } from "lucide-react";
 import { listUsers } from "@/features/users/queries";
 import { setUserActive } from "@/features/users/actions";
 import { CreateStaffForm, RoleSelect } from "@/components/admin/users/user-forms";
@@ -8,7 +9,7 @@ import { ActionButton } from "@/components/forms/confirm-action";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { DataView } from "@/components/admin/data-view";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pengguna" };
@@ -31,35 +32,45 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
           <Link key={l} href={v ? `/admin/users?role=${v}` : "/admin/users"} className={buttonVariants({ size: "sm", variant: (role ?? "") === v ? "secondary" : "ghost" })}>{l}</Link>
         ))}
       </nav>
-      <Table>
-        <THead><TR><TH>Pengguna</TH><TH>Role</TH><TH>Status</TH><TH>Login terakhir</TH><TH><span className="sr-only">Aksi</span></TH></TR></THead>
-        <TBody>
-          {rows.map((u) => (
-            <TR key={u.id}>
-              <TD>{u.fullName || "—"}{u.isMe ? <Badge tone="info" className="ml-1">Anda</Badge> : null}<span className="block text-xs text-muted">{u.email}</span></TD>
-              <TD>{u.isMe ? <span className="text-sm">{u.role}</span> : <RoleSelect userId={u.id} role={u.role} />}</TD>
-              <TD><Badge tone={u.isActive ? "success" : "neutral"}>{u.isActive ? "Aktif" : "Nonaktif"}</Badge></TD>
-              <TD className="whitespace-nowrap text-xs text-muted">{u.lastSignIn ? formatDateTime(u.lastSignIn) : "—"}</TD>
-              <TD>
-                {!u.isMe ? (
-                  <ActionButton
-                    action={setUserActive}
-                    fields={{ userId: u.id, active: String(!u.isActive) }}
-                    variant={u.isActive ? "danger" : "outline"}
-                    showSuccess
-                    confirm={u.isActive ? { title: "Nonaktifkan akun?", description: `${u.email} tidak akan dapat masuk sampai diaktifkan kembali.`, confirmLabel: "Nonaktifkan" } : undefined}
-                  >
-                    {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                  </ActionButton>
-                ) : null}
-              </TD>
-            </TR>
-          ))}
-        </TBody>
-      </Table>
+      <DataView
+        storageKey="admin-users"
+        columns={[
+          { key: "user", label: "Pengguna", hideInCard: true },
+          { key: "role", label: "Role" },
+          { key: "status", label: "Status" },
+          { key: "lastSignIn", label: "Login terakhir", className: "whitespace-nowrap text-xs text-muted" },
+          { key: "action", label: "Aksi" },
+        ]}
+        rows={rows.map((u) => {
+          const user = <>{u.fullName || "—"}{u.isMe ? <Badge tone="info" className="ml-1">Anda</Badge> : null}<span className="block text-xs font-normal text-muted">{u.email}</span></>;
+          return {
+            id: u.id,
+            label: u.email ?? u.fullName ?? u.id,
+            title: user,
+            cells: {
+              user,
+              role: u.isMe ? <span className="text-sm">{u.role}</span> : <RoleSelect userId={u.id} role={u.role} />,
+              status: <Badge tone={u.isActive ? "success" : "neutral"}>{u.isActive ? "Aktif" : "Nonaktif"}</Badge>,
+              lastSignIn: u.lastSignIn ? formatDateTime(u.lastSignIn) : "—",
+              action: !u.isMe ? (
+                <ActionButton
+                  action={setUserActive}
+                  fields={{ userId: u.id, active: String(!u.isActive) }}
+                  variant={u.isActive ? "danger" : "outline"}
+                  showSuccess
+                  confirm={u.isActive ? { title: "Nonaktifkan akun?", description: `${u.email} tidak akan dapat masuk sampai diaktifkan kembali.`, confirmLabel: "Nonaktifkan" } : undefined}
+                >
+                  {u.isActive ? <><UserX className="h-4 w-4" aria-hidden /> Nonaktifkan</> : <><UserCheck className="h-4 w-4" aria-hidden /> Aktifkan</>}
+                </ActionButton>
+              ) : null,
+            },
+            csv: { Nama: u.fullName ?? "", Email: u.email ?? "", Role: u.role, Status: u.isActive ? "Aktif" : "Nonaktif", "Login terakhir": u.lastSignIn ? formatDateTime(u.lastSignIn) : "" },
+          };
+        })}
+      />
       <nav aria-label="Halaman" className="flex justify-end gap-2">
-        {page > 1 ? <Link href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page - 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Sebelumnya</Link> : null}
-        {hasMore ? <Link href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page + 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya</Link> : null}
+        {page > 1 ? <Link href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page - 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+        {hasMore ? <Link href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page + 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
       </nav>
     </div>
   );

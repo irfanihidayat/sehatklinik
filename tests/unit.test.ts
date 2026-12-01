@@ -8,6 +8,7 @@ import { parseContent, toPageContent } from "../src/features/cms/content.ts";
 import { detectImageType } from "../src/features/cms/media.ts";
 import { heroSchema, mediaPathSchema, readSetting } from "../src/features/cms/settings.ts";
 import { safeNextPath } from "../src/lib/auth/roles.ts";
+import { buildCsv, csvCell } from "../src/lib/csv.ts";
 
 describe("parseContent", () => {
   test("heading, paragraf, dan daftar", () => {
@@ -368,5 +369,24 @@ describe("validasi aturan klinik", () => {
   test("pembatalan & changedKeys", () => {
     assert.equal(cancellationRulesSchema.safeParse({ cancel_before_minutes: "-1", reschedule_limit: "1" }).success, false);
     assert.deepEqual(changedKeys({ a: 1, b: true, c: "X" }, { a: 1, b: false, c: "X" }), ["b"]);
+  });
+});
+
+describe("CSV ekspor", () => {
+  test("kutip koma, tanda kutip, dan baris baru", () => {
+    assert.equal(csvCell("biasa"), "biasa");
+    assert.equal(csvCell("a,b"), '"a,b"');
+    assert.equal(csvCell('kata "kutip"'), '"kata ""kutip"""');
+    assert.equal(csvCell("baris\nbaru"), '"baris\nbaru"');
+  });
+
+  test("netralkan formula spreadsheet", () => {
+    for (const v of ["=1+1", "+62812", "-5", "@SUM(A1)", "\tx", "\rx"]) assert.ok(csvCell(v).replace(/^"/, "").startsWith("'"), v);
+    assert.equal(csvCell("=HYPERLINK(\"x\")"), "'=HYPERLINK(\"x\")".replace(/"/g, '""').replace(/^/, '"') + '"');
+    assert.equal(csvCell("aman=1"), "aman=1");
+  });
+
+  test("BOM UTF-8 dan CRLF", () => {
+    assert.equal(buildCsv(["Nama", "Kota"], [["Budi", "Jakarta, DKI"]]), '\uFEFFNama,Kota\r\nBudi,"Jakarta, DKI"\r\n');
   });
 });

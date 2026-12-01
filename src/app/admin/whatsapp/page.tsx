@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { listNotificationLogs, listTemplatesWithRules, type NotificationStatus } from "@/features/notifications/queries";
 import { retryNotification } from "@/features/notifications/actions";
 import { getWhatsAppProvider } from "@/server/integrations/whatsapp/provider";
@@ -11,7 +12,8 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { DataView } from "@/components/admin/data-view";
+import { bulkRetryNotifications } from "@/features/admin/bulk-actions";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "WhatsApp" };
@@ -61,32 +63,56 @@ export default async function WhatsAppPage({ searchParams }: PageProps<"/admin/w
         {logs.rows.length === 0 ? (
           <EmptyState title="Belum ada log" />
         ) : (
-          <Table>
-            <THead><TR><TH>Waktu</TH><TH>Event</TH><TH>Booking</TH><TH>Tujuan</TH><TH>Status</TH><TH>Keterangan</TH><TH><span className="sr-only">Aksi</span></TH></TR></THead>
-            <TBody>
-              {logs.rows.map((l) => (
-                <TR key={l.id}>
-                  <TD className="whitespace-nowrap text-xs">{formatDateTime(l.sent_at ?? l.scheduled_for)}</TD>
-                  <TD className="text-xs">{l.event_key ?? l.template_key}</TD>
-                  <TD>{l.bookings ? <Link href={`/admin/bookings/${l.bookings.id}`} className="font-mono text-xs text-primary hover:underline">{l.bookings.booking_code}</Link> : <span className="text-xs text-muted">—</span>}</TD>
-                  <TD className="font-mono text-xs">{l.destination_masked}</TD>
-                  <TD><Badge tone={STATUS[l.status][1]}>{STATUS[l.status][0]}</Badge>{l.attempt_count > 1 ? <span className="ml-1 text-xs text-muted">×{l.attempt_count}</span> : null}</TD>
-                  <TD className="max-w-48 truncate text-xs text-muted" title={l.last_error ?? undefined}>{l.last_error ?? ""}</TD>
-                  <TD>
-                    {l.status === "FAILED" || l.status === "PERMANENT_FAILURE" ? (
-                      <ActionButton action={retryNotification} fields={{ id: l.id }} showSuccess>Kirim ulang</ActionButton>
-                    ) : null}
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
+          <DataView
+            storageKey="admin-whatsapp-logs"
+            columns={[
+              { key: "time", label: "Waktu", className: "whitespace-nowrap text-xs" },
+              { key: "event", label: "Event", className: "text-xs", hideInCard: true },
+              { key: "booking", label: "Booking" },
+              { key: "destination", label: "Tujuan", className: "font-mono text-xs" },
+              { key: "status", label: "Status" },
+              { key: "note", label: "Keterangan", className: "max-w-48 truncate text-xs text-muted" },
+              { key: "action", label: "Aksi" },
+            ]}
+            rows={logs.rows.map((l) => {
+              const retryable = l.status === "FAILED" || l.status === "PERMANENT_FAILURE";
+              const event = l.event_key ?? l.template_key;
+              return {
+                id: l.id,
+                label: `${event} ${formatDateTime(l.sent_at ?? l.scheduled_for)}`,
+                title: <span className="text-xs">{event}</span>,
+                cells: {
+                  time: formatDateTime(l.sent_at ?? l.scheduled_for),
+                  event,
+                  booking: l.bookings ? <Link href={`/admin/bookings/${l.bookings.id}`} className="font-mono text-xs text-primary hover:underline">{l.bookings.booking_code}</Link> : <span className="text-xs text-muted">—</span>,
+                  destination: l.destination_masked,
+                  status: <><Badge tone={STATUS[l.status][1]}>{STATUS[l.status][0]}</Badge>{l.attempt_count > 1 ? <span className="ml-1 text-xs text-muted">×{l.attempt_count}</span> : null}</>,
+                  note: <span title={l.last_error ?? undefined}>{l.last_error ?? ""}</span>,
+                  action: retryable ? (
+                    <ActionButton action={retryNotification} fields={{ id: l.id }} showSuccess><RefreshCw className="h-4 w-4" aria-hidden /> Kirim ulang</ActionButton>
+                  ) : null,
+                },
+                csv: {
+                  Waktu: formatDateTime(l.sent_at ?? l.scheduled_for),
+                  Event: event ?? "",
+                  Booking: l.bookings?.booking_code ?? "",
+                  Tujuan: l.destination_masked ?? "",
+                  Status: STATUS[l.status][0],
+                  Percobaan: String(l.attempt_count),
+                  Keterangan: l.last_error ?? "",
+                },
+              };
+            })}
+            bulkActions={[
+              { key: "retry", label: "Kirim ulang", icon: "refresh", confirm: "Notifikasi gagal yang dipilih akan diantrekan ulang. Log dengan status lain dilewati.", action: bulkRetryNotifications },
+            ]}
+          />
         )}
         <nav aria-label="Halaman log" className="flex items-center justify-between text-sm">
           <span className="text-muted">{logs.total} log · halaman {page} dari {pages}</span>
           <span className="flex gap-2">
-            {page > 1 ? <Link href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Sebelumnya</Link> : null}
-            {page < pages ? <Link href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya</Link> : null}
+            {page > 1 ? <Link href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+            {page < pages ? <Link href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
           </span>
         </nav>
       </section>

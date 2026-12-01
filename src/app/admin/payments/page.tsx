@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, Filter, RotateCcw, Wallet } from "lucide-react";
 import { listPayments, PAYMENT_PAGE_SIZE, type PaymentStatus } from "@/features/payments/queries";
 import { isRealDate } from "@/features/schedules/logic";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Label, Select } from "@/components/ui/form";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { DataView } from "@/components/admin/data-view";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pembayaran" };
@@ -62,8 +62,8 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
             <div className="flex flex-col justify-end gap-2">
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="perhatian" value="1" defaultChecked={f.attention} className="h-4 w-4 accent-[var(--primary)]" /> Perlu tindakan</label>
               <div className="flex gap-2">
-                <button type="submit" className={buttonVariants({ size: "sm" })}>Terapkan</button>
-                <Link href="/admin/payments" className={buttonVariants({ size: "sm", variant: "ghost" })}>Reset</Link>
+                <button type="submit" className={buttonVariants({ size: "sm" })}><Filter className="h-4 w-4" aria-hidden /> Terapkan</button>
+                <Link href="/admin/payments" className={buttonVariants({ size: "sm", variant: "ghost" })}><RotateCcw className="h-4 w-4" aria-hidden /> Reset</Link>
               </div>
             </div>
           </form>
@@ -73,31 +73,53 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
       {rows.length === 0 ? (
         <EmptyState icon={Wallet} title="Tidak ada pembayaran" />
       ) : (
-        <Table>
-          <THead><TR><TH>Tanggal</TH><TH>Booking</TH><TH>Pasien</TH><TH>Jenis</TH><TH>Nominal</TH><TH>Status</TH><TH>Order ID</TH></TR></THead>
-          <TBody>
-            {rows.map((p) => (
-              <TR key={p.id}>
-                <TD className="whitespace-nowrap text-xs">{formatDateTime(p.paid_at ?? p.created_at)}</TD>
-                <TD><Link href={`/admin/bookings/${p.bookings.id}`} className="font-mono text-xs font-semibold text-primary hover:underline">{p.bookings.booking_code}</Link></TD>
-                <TD>{p.bookings.patients?.full_name}</TD>
-                <TD>{TYPE[p.payment_type]}</TD>
-                <TD>
-                  {formatRupiah(p.amount)}
-                  {Number(p.refunded_amount) > 0 ? <span className="block text-xs text-muted">refund {formatRupiah(p.refunded_amount)}</span> : null}
-                </TD>
-                <TD><StatusBadge kind="payment" status={p.status} />{p.needs_attention ? <Badge tone="danger" className="ml-1">Perlu tindakan</Badge> : null}</TD>
-                <TD className="font-mono text-xs text-muted">{p.gateway === "onsite" ? "—" : p.gateway_order_id}</TD>
-              </TR>
-            ))}
-          </TBody>
-        </Table>
+        <DataView
+          storageKey="admin-payments"
+          columns={[
+            { key: "date", label: "Tanggal", className: "whitespace-nowrap text-xs" },
+            { key: "booking", label: "Booking", hideInCard: true },
+            { key: "patient", label: "Pasien" },
+            { key: "type", label: "Jenis" },
+            { key: "amount", label: "Nominal" },
+            { key: "status", label: "Status" },
+            { key: "order", label: "Order ID", className: "font-mono text-xs text-muted" },
+          ]}
+          rows={rows.map((p) => {
+            const booking = <Link href={`/admin/bookings/${p.bookings.id}`} className="font-mono text-xs font-semibold text-primary hover:underline">{p.bookings.booking_code}</Link>;
+            const order = p.gateway === "onsite" ? "—" : p.gateway_order_id;
+            return {
+              id: p.id,
+              label: `${p.bookings.booking_code} ${formatRupiah(p.amount)}`,
+              title: booking,
+              cells: {
+                date: formatDateTime(p.paid_at ?? p.created_at),
+                booking,
+                patient: p.bookings.patients?.full_name,
+                type: TYPE[p.payment_type],
+                amount: <>{formatRupiah(p.amount)}{Number(p.refunded_amount) > 0 ? <span className="block text-xs text-muted">refund {formatRupiah(p.refunded_amount)}</span> : null}</>,
+                status: <><StatusBadge kind="payment" status={p.status} />{p.needs_attention ? <Badge tone="danger" className="ml-1">Perlu tindakan</Badge> : null}</>,
+                order,
+              },
+              csv: {
+                Tanggal: formatDateTime(p.paid_at ?? p.created_at),
+                Booking: p.bookings.booking_code,
+                Pasien: p.bookings.patients?.full_name ?? "",
+                Jenis: TYPE[p.payment_type] ?? p.payment_type,
+                Nominal: String(p.amount),
+                Refund: String(p.refunded_amount ?? 0),
+                Status: p.status,
+                "Perlu tindakan": p.needs_attention ? "Ya" : "Tidak",
+                "Order ID": order ?? "",
+              },
+            };
+          })}
+        />
       )}
       <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
         <span className="text-muted">{total} pembayaran · halaman {f.page} dari {pages}</span>
         <span className="flex gap-2">
-          {f.page > 1 ? <Link href={href(f.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Sebelumnya</Link> : null}
-          {f.page < pages ? <Link href={href(f.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya</Link> : null}
+          {f.page > 1 ? <Link href={href(f.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+          {f.page < pages ? <Link href={href(f.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
         </span>
       </nav>
     </div>

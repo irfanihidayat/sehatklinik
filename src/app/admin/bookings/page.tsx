@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Filter, RotateCcw } from "lucide-react";
 import { ADMIN_PAGE_SIZE, listBookingsForStaff, listFilterOptions, type BookingStatus } from "@/features/bookings/queries";
 import { effectiveStatus } from "@/features/bookings/permissions";
 import { formatAppointment } from "@/features/bookings/time";
@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Label, Select } from "@/components/ui/form";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { DataView } from "@/components/admin/data-view";
 import { formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Booking" };
@@ -87,8 +87,8 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
               <Input id="sampai" name="sampai" type="date" defaultValue={filters.to} />
             </div>
             <div className="flex items-end gap-2">
-              <button type="submit" className={buttonVariants()}>Terapkan</button>
-              <Link href="/admin/bookings" className={buttonVariants({ variant: "ghost" })}>Reset</Link>
+              <button type="submit" className={buttonVariants()}><Filter className="h-4 w-4" aria-hidden /> Terapkan</button>
+              <Link href="/admin/bookings" className={buttonVariants({ variant: "ghost" })}><RotateCcw className="h-4 w-4" aria-hidden /> Reset</Link>
             </div>
           </form>
         </CardContent>
@@ -98,26 +98,49 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
         <EmptyState icon={CalendarDays} title="Tidak ada booking" description="Ubah filter untuk melihat booking lain." />
       ) : (
         <>
-          <Table>
-            <THead><TR><TH>Kode</TH><TH>Waktu</TH><TH>Pasien</TH><TH>Layanan / Dokter</TH><TH>Tarif</TH><TH>Status</TH></TR></THead>
-            <TBody>
-              {rows.map((b) => (
-                <TR key={b.id}>
-                  <TD><Link href={`/admin/bookings/${b.id}`} className="font-mono font-semibold text-primary hover:underline">{b.booking_code}</Link></TD>
-                  <TD className="whitespace-nowrap">{formatAppointment(b.appointment_start)}</TD>
-                  <TD>{b.patients.full_name}<span className="block text-xs text-muted">{b.patients.patient_code}</span></TD>
-                  <TD>{b.services?.name}<span className="block text-xs text-muted">{b.doctors?.full_name}</span></TD>
-                  <TD>{formatRupiah(b.price_snapshot)}</TD>
-                  <TD><StatusBadge kind="booking" status={effectiveStatus(b.status, null, now)} /></TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
+          <DataView
+            storageKey="admin-bookings"
+            columns={[
+              { key: "code", label: "Kode", hideInCard: true },
+              { key: "time", label: "Waktu", className: "whitespace-nowrap" },
+              { key: "patient", label: "Pasien" },
+              { key: "service", label: "Layanan / Dokter" },
+              { key: "price", label: "Tarif" },
+              { key: "status", label: "Status" },
+            ]}
+            rows={rows.map((b) => {
+              const status = effectiveStatus(b.status, null, now);
+              const code = <Link href={`/admin/bookings/${b.id}`} className="font-mono font-semibold text-primary hover:underline">{b.booking_code}</Link>;
+              return {
+                id: b.id,
+                label: b.booking_code,
+                title: code,
+                cells: {
+                  code,
+                  time: formatAppointment(b.appointment_start),
+                  patient: <>{b.patients.full_name}<span className="block text-xs text-muted">{b.patients.patient_code}</span></>,
+                  service: <>{b.services?.name}<span className="block text-xs text-muted">{b.doctors?.full_name}</span></>,
+                  price: formatRupiah(b.price_snapshot),
+                  status: <StatusBadge kind="booking" status={status} />,
+                },
+                csv: {
+                  Kode: b.booking_code,
+                  Waktu: formatAppointment(b.appointment_start),
+                  Pasien: b.patients.full_name,
+                  "No. pasien": b.patients.patient_code,
+                  Layanan: b.services?.name ?? "",
+                  Dokter: b.doctors?.full_name ?? "",
+                  Tarif: String(b.price_snapshot),
+                  Status: status,
+                },
+              };
+            })}
+          />
           <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
             <span className="text-muted">{total} booking · halaman {filters.page} dari {pages}</span>
             <span className="flex gap-2">
-              {filters.page > 1 ? <Link href={pageHref(filters.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Sebelumnya</Link> : null}
-              {filters.page < pages ? <Link href={pageHref(filters.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya</Link> : null}
+              {filters.page > 1 ? <Link href={pageHref(filters.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+              {filters.page < pages ? <Link href={pageHref(filters.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
             </span>
           </nav>
         </>
