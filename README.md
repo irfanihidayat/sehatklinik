@@ -26,6 +26,7 @@ npm run test:rls     # RLS terhadap database sungguhan
 npm run test:booking # booking engine: slot, concurrency, expire, batal, reschedule, transisi
 npm run test:payment # status pembayaran: idempotensi, urutan acak, nominal, refund manual
 npm run test:notification # outbox WhatsApp: trigger, idempotensi, pengingat, klaim paralel, retry
+npm run test:admin   # angka dashboard, bayar di klinik, akun nonaktif
 # E2E (Chrome terpasang): jalankan server BARU dulu (tes booking membuat katalog langsung via DB,
 # sehingga server yang sudah lama berjalan bisa menyajikan katalog lama dari cache)
 export E2E_CRON_SECRET="e2e-$(openssl rand -hex 16)"
@@ -82,6 +83,9 @@ Signup publik selalu menjadi `PATIENT`.
   constraint).
 - Fase 6 (Midtrans Sandbox): selesai. Lihat bagian "Pembayaran" di bawah.
 - Fase 7 (WhatsApp): selesai. Lihat bagian "Notifikasi WhatsApp" di bawah.
+- Fase 8 (admin): selesai — dashboard (definisi angka di migration `20261201001300_admin_dashboard.sql`),
+  aturan klinik, pembayaran, pasien, pengguna & role, audit log, pengaturan. Menu per role hanya tampilan;
+  otorisasi tetap di server.
 
 ## Pembayaran (Midtrans)
 

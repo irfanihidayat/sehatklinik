@@ -332,3 +332,40 @@ describe("template WhatsApp", () => {
     assert.equal(normalizePhone("123"), null);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Aturan klinik (Fase 8)
+// ---------------------------------------------------------------------------
+import { bookingRulesSchema, cancellationRulesSchema, changedKeys, paymentRulesSchema } from "../src/features/rules/schemas.ts";
+
+describe("validasi aturan klinik", () => {
+  const booking = { booking_enabled: "on", min_advance_minutes: "120", max_advance_days: "30", default_slot_interval_minutes: "30", pending_payment_expiry_minutes: "30" };
+  test("form valid; checkbox tidak dicentang = false", () => {
+    const ok = bookingRulesSchema.safeParse(booking);
+    assert.ok(ok.success);
+    assert.equal(ok.data.booking_enabled, true);
+    const unchecked: Partial<typeof booking> = { ...booking };
+    delete unchecked.booking_enabled; // checkbox tidak dicentang → field tidak terkirim
+    assert.equal(bookingRulesSchema.parse(unchecked).booking_enabled, false);
+  });
+  test("batas nilai & bilangan bulat", () => {
+    for (const bad of [{ max_advance_days: "0" }, { max_advance_days: "400" }, { pending_payment_expiry_minutes: "2" }, { min_advance_minutes: "1.5" }, { default_slot_interval_minutes: "abc" }]) {
+      assert.equal(bookingRulesSchema.safeParse({ ...booking, ...bad }).success, false, JSON.stringify(bad));
+    }
+  });
+  test("jarak minimal harus lebih kecil dari rentang booking", () => {
+    assert.equal(bookingRulesSchema.safeParse({ ...booking, max_advance_days: "1", min_advance_minutes: "1440" }).success, false);
+  });
+  test("DP persentase maksimal 100; nominal tetap boleh besar; mode tidak dikenal ditolak", () => {
+    const pay = { payment_mode: "FULL_OR_DEPOSIT", deposit_type: "PERCENTAGE", deposit_value: "150" };
+    assert.equal(paymentRulesSchema.safeParse(pay).success, false);
+    assert.ok(paymentRulesSchema.safeParse({ ...pay, deposit_type: "FIXED", deposit_value: "150000" }).success);
+    assert.equal(paymentRulesSchema.safeParse({ ...pay, payment_mode: "DEPOSIT_PERCENTAGE", deposit_type: "FIXED", deposit_value: "150000" }).success, false, "mode DP persentase memakai jenis persentase");
+    assert.ok(paymentRulesSchema.safeParse({ ...pay, payment_mode: "FULL", deposit_value: "150" }).success, "DP tidak dipakai di mode FULL");
+    assert.equal(paymentRulesSchema.safeParse({ ...pay, payment_mode: "FREE" }).success, false);
+  });
+  test("pembatalan & changedKeys", () => {
+    assert.equal(cancellationRulesSchema.safeParse({ cancel_before_minutes: "-1", reschedule_limit: "1" }).success, false);
+    assert.deepEqual(changedKeys({ a: 1, b: true, c: "X" }, { a: 1, b: false, c: "X" }), ["b"]);
+  });
+});

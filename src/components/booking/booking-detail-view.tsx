@@ -12,8 +12,10 @@ import { BookingSummary, PaymentSummary, StatusTimeline } from "./booking-detail
 import { PayButton } from "@/components/payment/pay-button";
 import { PaymentSync } from "@/components/payment/payment-sync";
 import { RefundForm } from "@/components/payment/refund-form";
+import { ActionButton } from "@/components/forms/confirm-action";
+import { recordOnsitePayment } from "@/features/payments/actions";
 import { midtransConfig, snapJsUrl } from "@/server/integrations/payment/midtrans";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 
 /** Detail booking untuk semua role. Data dibatasi RLS; tombol dibatasi aturan + role (dan divalidasi ulang di SQL). */
 export async function BookingDetailView({ id, returnedFromPayment = false }: { id: string; returnedFromPayment?: boolean }) {
@@ -91,6 +93,19 @@ export async function BookingDetailView({ id, returnedFromPayment = false }: { i
       <PaymentSummary booking={booking} status={actions.status} showGatewayRef={staff}>
         {onlinePending || returnedFromPayment ? <PaymentSync bookingId={booking.id} poll={returnedFromPayment} /> : null}
         {payButton}
+        {staff && latest?.payment_type === "ONSITE" && ["CONFIRMED", "CHECKED_IN", "IN_PROGRESS", "COMPLETED"].includes(actions.status) ? (
+          <ActionButton
+            action={recordOnsitePayment}
+            fields={{ paymentId: latest.id }}
+            done={latest.status !== "UNPAID"}
+            variant="primary"
+            size="md"
+            showSuccess
+            confirm={{ title: "Catat lunas di klinik?", description: `Pastikan pasien sudah membayar ${formatRupiah(latest.amount)} di kasir.`, confirmLabel: "Catat lunas", destructive: false }}
+          >
+            Catat lunas di klinik
+          </ActionButton>
+        ) : null}
         {profile.role === "ADMIN" && latest && refundable > 0 ? <RefundForm paymentId={latest.id} remaining={refundable} /> : null}
         {events.length ? (
           <details className="text-sm">

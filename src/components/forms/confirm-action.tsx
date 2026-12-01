@@ -12,7 +12,7 @@ type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
  * Tombol yang menjalankan server action dengan field tersembunyi.
  * Bila `confirm` diisi, aksi baru dijalankan setelah dikonfirmasi (UI_UX_SPEC §4).
  */
-export function ActionButton({ action, fields, children, confirm, variant = "outline", size = "sm", showSuccess = false }: {
+export function ActionButton({ action, fields, children, confirm, variant = "outline", size = "sm", showSuccess = false, done = false }: {
   action: Action;
   fields: Record<string, string>;
   children: React.ReactNode;
@@ -21,13 +21,18 @@ export function ActionButton({ action, fields, children, confirm, variant = "out
   size?: ButtonProps["size"];
   /** Tampilkan juga pesan sukses (mis. peringatan dampak nonaktifkan). */
   showSuccess?: boolean;
+  /**
+   * Aksi sudah tidak relevan (mis. sudah lunas setelah refresh): tombol disembunyikan tetapi komponen
+   * tetap terpasang agar pesan hasil aksi tidak hilang.
+   */
+  done?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   return (
     <div className="space-y-2">
-      <form ref={form} action={formAction} className="inline">
+      <form ref={form} action={formAction} className="inline" hidden={done}>
         {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <Button
           type={confirm ? "button" : "submit"}

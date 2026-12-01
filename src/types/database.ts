@@ -973,6 +973,7 @@ export type Database = {
           booking_id: string
         }[]
       }
+      dashboard_summary: { Args: never; Returns: Json }
       expire_overdue_bookings: { Args: never; Returns: number }
       get_available_slots: {
         Args: { p_date: string; p_doctor_id: string; p_service_id: string }
@@ -1000,6 +1001,10 @@ export type Database = {
       record_manual_refund: {
         Args: { p_amount: number; p_note: string; p_payment_id: string }
         Returns: Database["public"]["Enums"]["payment_status"]
+      }
+      record_onsite_payment: {
+        Args: { p_payment_id: string }
+        Returns: undefined
       }
       reschedule_booking: {
         Args: { p_booking_id: string; p_new_start: string }

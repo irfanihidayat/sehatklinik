@@ -112,3 +112,19 @@ export async function recordManualRefund(_prev: FormState, fd: FormData): Promis
   refresh();
   return { status: "success", message: "Refund manual dicatat." };
 }
+
+/** Staf mencatat pelunasan pembayaran di klinik (ONSITE). */
+export async function recordOnsitePayment(_prev: FormState, fd: FormData): Promise<FormState> {
+  const actor = await requireRole(["ADMIN", "RECEPTIONIST"]);
+  const id = z.uuid().safeParse(fd.get("paymentId"));
+  if (!id.success) return { status: "error", message: "Permintaan tidak valid." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_onsite_payment", { p_payment_id: id.data });
+  if (error) {
+    return { status: "error", message: error.message === "INVALID_STATUS" ? "Pembayaran ini tidak dapat dicatat lunas (bukan bayar di klinik, sudah lunas, atau booking tidak aktif)." : "Gagal mencatat pembayaran." };
+  }
+  await writeAudit({ actorId: actor.id, action: "payment.onsite_paid", entityType: "payments", entityId: id.data });
+  kickOutbox();
+  refresh();
+  return { status: "success", message: "Pembayaran di klinik dicatat lunas." };
+}
