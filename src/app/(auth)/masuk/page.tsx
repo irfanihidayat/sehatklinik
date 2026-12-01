@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
+import { GoogleButton } from "@/components/auth/google-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthCard } from "../auth-card";
 
@@ -14,6 +15,7 @@ export default function LoginPage() {
       footer={{ text: "Belum punya akun?", href: "/daftar", label: "Daftar sebagai pasien" }}
     >
       <Suspense fallback={<Skeleton className="h-64" />}>
+        <GoogleButton label="Masuk dengan Google" />
         <LoginForm />
       </Suspense>
     </AuthCard>

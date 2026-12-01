@@ -12,11 +12,19 @@ import { SubmitButton } from "./submit-button";
 export function LoginForm() {
   const [state, action] = useActionState(signIn, initialFormState);
   const params = useSearchParams();
-  const linkError = params.get("error") === "link";
+  const errorParam = params.get("error");
+  const ERRORS: Record<string, string> = {
+    link: "Tautan tidak valid atau sudah kedaluwarsa.",
+    oauth: "Masuk dengan Google gagal atau dibatalkan. Coba lagi.",
+    inactive: "Akun tidak aktif. Hubungi admin klinik.",
+    "staff-oauth": "Akun staf/dokter tidak dapat masuk dengan Google. Gunakan email dan kata sandi.",
+    rate: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+  };
+  const linkError = errorParam ? ERRORS[errorParam] : undefined;
   return (
     <form action={action} className="space-y-4" noValidate>
       {linkError && state.status === "idle" ? (
-        <Alert tone="danger">Tautan tidak valid atau sudah kedaluwarsa.</Alert>
+        <Alert tone="danger">{linkError}</Alert>
       ) : null}
       {state.status === "error" && state.message ? <Alert tone="danger">{state.message}</Alert> : null}
       <input type="hidden" name="next" value={params.get("next") ?? ""} />
