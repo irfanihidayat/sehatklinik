@@ -9,6 +9,7 @@ import { writeAudit } from "@/server/audit";
 import { createSnapTransaction } from "@/server/integrations/payment/midtrans";
 import { syncPaymentFromGateway } from "@/server/payments";
 import { kickOutbox } from "@/server/notifications";
+import { rateLimit, TOO_MANY } from "@/server/rate-limit";
 import { bookingErrorMessage } from "@/features/bookings/errors";
 import type { FormState } from "@/features/auth/form-state";
 
@@ -21,7 +22,8 @@ export type StartPaymentResult = { ok: true; token: string; redirectUrl: string 
  * Nominal & order ID berasal dari database (prepare_payment), bukan dari browser.
  */
 export async function startPayment(bookingId: string): Promise<StartPaymentResult> {
-  await requireRole(["PATIENT"]);
+  const actor = await requireRole(["PATIENT"]);
+  if (!(await rateLimit("paymentUser", actor.id))) return { ok: false, message: TOO_MANY };
   if (!z.uuid().safeParse(bookingId).success) return { ok: false, message: bookingErrorMessage("BOOKING_NOT_FOUND") };
 
   const supabase = await createClient();

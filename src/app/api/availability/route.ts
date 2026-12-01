@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isRealDate } from "@/features/schedules/logic";
+import { clientIp, rateLimit } from "@/server/rate-limit";
 
 const query = z.object({
   doctorId: z.uuid(),
@@ -14,6 +15,9 @@ const query = z.object({
  * Slot tersedia (informasi saja). Ketersediaan final divalidasi ulang secara atomik saat booking dibuat.
  */
 export async function GET(request: NextRequest) {
+  if (!(await rateLimit("availabilityIp", await clientIp()))) {
+    return NextResponse.json({ error: "Terlalu banyak permintaan." }, { status: 429, headers: { "Retry-After": "60" } });
+  }
   const parsed = query.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) {
     return NextResponse.json({ error: "Parameter tidak valid." }, { status: 400 });

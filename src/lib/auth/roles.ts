@@ -21,10 +21,15 @@ export const PROTECTED_AREAS: { prefix: string; roles: readonly AppRole[] }[] = 
   { prefix: "/patient", roles: ["PATIENT"] },
 ];
 
-/** Hanya izinkan redirect ke path internal (cegah open redirect). */
+/**
+ * Hanya izinkan redirect ke path internal (cegah open redirect).
+ * Karakter kontrol dibuang dulu: parser URL mengabaikan tab/baris baru, sehingga "/\t/evil.com"
+ * akan menjadi "//evil.com". Hasil akhir wajib tetap di origin yang sama.
+ */
 export function safeNextPath(next: unknown): string | null {
-  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
-    return null;
-  }
-  return next;
+  if (typeof next !== "string") return null;
+  const v = next.replace(/[\u0000-\u001F\u007F]/g, "");
+  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\")) return null;
+  const u = new URL(v, "http://origin.invalid");
+  return u.origin === "http://origin.invalid" ? u.pathname + u.search + u.hash : null;
 }

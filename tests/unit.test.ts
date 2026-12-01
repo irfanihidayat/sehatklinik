@@ -78,7 +78,8 @@ describe("settings", () => {
 describe("safeNextPath (open redirect)", () => {
   test("hanya path internal", () => {
     assert.equal(safeNextPath("/admin/cms"), "/admin/cms");
-    for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "evil", null, 5]) {
+    assert.equal(safeNextPath("/booking?layanan=a&dokter=b"), "/booking?layanan=a&dokter=b");
+    for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "evil", null, 5, "/\t/evil.com", "/\n/evil.com", "/\r//evil.com"]) {
       assert.equal(safeNextPath(bad), null, String(bad));
     }
   });

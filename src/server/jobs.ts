@@ -61,7 +61,8 @@ export async function bookingExpirationJob(): Promise<Record<string, unknown>> {
   const { data: expired, error: expireError } = await db.rpc("expire_overdue_bookings");
   if (expireError) throw new Error(`expire_overdue_bookings gagal: ${expireError.code}`);
   const { data: pruned } = await db.rpc("prune_job_runs");
-  return { checkedPayments: pending.length, reconcile, expiredBookings: expired ?? 0, prunedJobRuns: pruned ?? 0 };
+  const { data: prunedLimits } = await db.rpc("prune_rate_limits");
+  return { checkedPayments: pending.length, reconcile, expiredBookings: expired ?? 0, prunedJobRuns: pruned ?? 0, prunedRateLimits: prunedLimits ?? 0 };
 }
 
 /** Kirim notifikasi yang jatuh tempo (termasuk pengingat H-1 & hari H). Beberapa batch, dibatasi. */

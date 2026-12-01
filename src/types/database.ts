@@ -769,6 +769,24 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          hits: number
+          key_hash: string
+          window_start: string
+        }
+        Insert: {
+          hits?: number
+          key_hash: string
+          window_start: string
+        }
+        Update: {
+          hits?: number
+          key_hash?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       schedule_exceptions: {
         Row: {
           created_at: string
@@ -1033,6 +1051,11 @@ export type Database = {
         }[]
       }
       prune_job_runs: { Args: never; Returns: number }
+      prune_rate_limits: { Args: never; Returns: number }
+      rate_limit_hit: {
+        Args: { p_key_hash: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
+      }
       record_manual_refund: {
         Args: { p_amount: number; p_note: string; p_payment_id: string }
         Returns: Database["public"]["Enums"]["payment_status"]

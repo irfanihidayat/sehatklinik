@@ -88,6 +88,8 @@ Signup publik selalu menjadi `PATIENT`.
   aturan klinik, pembayaran, pasien, pengguna & role, audit log, pengaturan. Menu per role hanya tampilan;
   otorisasi tetap di server.
 - Fase 9 (cron): selesai. Lihat bagian "Cron" di bawah.
+- Fase 10 (audit & hardening): rate limiting, security headers/CSP, perbaikan open redirect, audit independen.
+  Laporan lengkap, blocker go-live, dan langkah deploy: [`docs/LAPORAN_AKHIR.md`](docs/LAPORAN_AKHIR.md).
 
 ## Pembayaran (Midtrans)
 

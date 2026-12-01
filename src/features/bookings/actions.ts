@@ -7,6 +7,7 @@ import { getSessionProfile, requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { writeAudit } from "@/server/audit";
 import { kickOutbox } from "@/server/notifications";
+import { rateLimit, TOO_MANY } from "@/server/rate-limit";
 import type { FormState } from "@/features/auth/form-state";
 import { bookingErrorMessage } from "./errors";
 import { cancelSchema, createBookingSchema, patientProfileSchema, rescheduleSchema, transitionSchema } from "./schemas";
@@ -41,6 +42,7 @@ export async function createBooking(_prev: FormState, fd: FormData): Promise<For
   });
   if (!parsed.success) return invalid(parsed.error);
   const v = parsed.data;
+  if (!(await rateLimit("bookingUser", profile.id))) return fail(TOO_MANY);
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_booking", {
