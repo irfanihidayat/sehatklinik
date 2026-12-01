@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     // Upload gambar CMS maks 2 MB (+ overhead multipart). Validasi ukuran tetap dilakukan di server action.
-    serverActions: { bodySizeLimit: "2.5mb" },
+    serverActions: { bodySizeLimit: "4mb" },
   },
   images: {
     // Hanya gambar dari bucket media publik Supabase project ini.

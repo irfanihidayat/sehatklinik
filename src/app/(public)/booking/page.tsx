@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getBookingCatalog } from "@/features/public/queries";
 import { getBookingRules } from "@/features/bookings/rules";
 import { getPatientContext } from "@/features/bookings/queries";
-import { todayInClinic } from "@/features/schedules/logic";
+import { isRealDate, todayInClinic } from "@/features/schedules/logic";
 import { ISO_WITH_OFFSET } from "@/features/bookings/time";
 import { BookingWizard, type WizardContext } from "@/components/booking/booking-wizard";
 import { PageIntro } from "@/components/public/section";
@@ -29,6 +29,7 @@ async function BookingLoader({ searchParams }: { searchParams: PageProps<"/booki
       ? { kind: "not-patient" }
       : { kind: "patient", profileName: ctx.profile.fullName, patient: ctx.patient };
   const start = one(sp.mulai);
+  const date = one(sp.tanggal);
 
   return (
     <BookingWizard
@@ -40,6 +41,8 @@ async function BookingLoader({ searchParams }: { searchParams: PageProps<"/booki
         serviceSlug: one(sp.layanan),
         doctorId: one(sp.dokter),
         start: start && ISO_WITH_OFFSET.test(start) ? start : undefined,
+        // Tanggal di luar rentang booking diabaikan oleh SlotPicker.
+        date: date && isRealDate(date) ? date : undefined,
       }}
     />
   );

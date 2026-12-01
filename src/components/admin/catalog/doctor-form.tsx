@@ -1,5 +1,6 @@
 "use client";
 
+import { compressFileInput } from "@/lib/compress-image";
 import { useActionState } from "react";
 import { saveDoctor } from "@/features/catalog/actions";
 import { initialFormState } from "@/features/auth/form-state";
@@ -50,8 +51,8 @@ export function DoctorForm({ doctor, services, accounts }: {
         <CardContent className="grid gap-4 md:grid-cols-[160px_1fr]">
           <DoctorAvatar name={doctor?.full_name ?? "Dokter"} photoPath={doctor?.photo_path ?? null} className="aspect-square w-40" />
           <div className="space-y-3">
-            <FormField id="photo" label="Foto" error={photoError} hint="JPG, PNG, atau WebP. Maksimal 2 MB.">
-              <Input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="py-1.5" aria-invalid={photoError ? true : undefined} aria-describedby={photoError ? "photo-error" : "photo-hint"} />
+            <FormField id="photo" label="Foto" error={photoError} hint="JPG, PNG, WebP, atau AVIF. Maksimal 10 MB. Otomatis dikompres ke WebP.">
+              <Input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={compressFileInput} className="py-1.5" aria-invalid={photoError ? true : undefined} aria-describedby={photoError ? "photo-error" : "photo-hint"} />
             </FormField>
             {doctor?.photo_path ? (
               <label className="flex items-center gap-2 text-sm">

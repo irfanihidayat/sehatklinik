@@ -48,9 +48,12 @@ export function BookingWizard({ services, rules, today, context, initial }: {
   rules: WizardRules;
   today: string;
   context: WizardContext;
-  initial: { serviceSlug?: string; doctorId?: string; start?: string };
+  initial: { serviceSlug?: string; doctorId?: string; start?: string; date?: string };
 }) {
-  const initService = services.find((s) => s.slug === initial.serviceSlug) ?? null;
+  // Tanpa `layanan`: bila dokter hanya menangani satu layanan, layanan itu dipilih otomatis.
+  const doctorServices = initial.doctorId ? services.filter((s) => s.doctors.some((d) => d.id === initial.doctorId)) : [];
+  const initService = services.find((s) => s.slug === initial.serviceSlug)
+    ?? (!initial.serviceSlug && doctorServices.length === 1 ? doctorServices[0] : null);
   const initDoctor = initService?.doctors.find((d) => d.id === initial.doctorId) ?? null;
   const [serviceId, setServiceId] = useState<string | null>(initService?.id ?? null);
   const [doctorId, setDoctorId] = useState<string | null>(initDoctor?.id ?? null);
@@ -95,7 +98,12 @@ export function BookingWizard({ services, rules, today, context, initial }: {
               {services.map((s) => (
                 <label key={s.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-primary has-[:checked]:bg-mint">
                   <input type="radio" name="service" className="mt-1 h-4 w-4 accent-[var(--primary)]" checked={serviceId === s.id}
-                    onChange={() => { setServiceId(s.id); setDoctorId(null); setStart(null); }} />
+                    onChange={() => {
+                      setServiceId(s.id);
+                      // Pertahankan dokter dari tautan "Booking Dokter" bila menangani layanan ini.
+                      setDoctorId(s.doctors.some((d) => d.id === initial.doctorId) ? initial.doctorId ?? null : null);
+                      setStart(null);
+                    }} />
                   <span className="flex-1">
                     <span className="block font-semibold">{s.name}</span>
                     {s.description ? <span className="block text-sm text-muted line-clamp-2">{s.description}</span> : null}
@@ -137,7 +145,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
                 days={Math.min(rules.maxAdvanceDays + 1, 14)}
                 value={start}
                 onChange={setStart}
-                initialDate={start ? clinicDateOf(start) : undefined}
+                initialDate={start ? clinicDateOf(start) : initial.date}
               />
             </div>
           ) : null}

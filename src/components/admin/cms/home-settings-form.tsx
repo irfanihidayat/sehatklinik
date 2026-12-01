@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Image from "next/image";
+import { compressFileInput } from "@/lib/compress-image";
 import { saveHomeSettings } from "@/features/cms/actions";
 import { initialFormState } from "@/features/auth/form-state";
 import type { Hero, Highlights } from "@/features/cms/settings";
@@ -23,12 +24,13 @@ function HeroImageField({ name, label, previewUrl, alt, aspect, error, removeNam
         )}
       </div>
       <div className="space-y-4">
-        <FormField id={name} label={label} error={error} hint="JPG, PNG, atau WebP. Maksimal 2 MB.">
+        <FormField id={name} label={label} error={error} hint="JPG, PNG, WebP, atau AVIF. Maksimal 10 MB. Otomatis dikompres ke WebP.">
           <Input
             id={name}
             name={name}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            onChange={compressFileInput}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${name}-error` : `${name}-hint`}
             className="py-1.5"

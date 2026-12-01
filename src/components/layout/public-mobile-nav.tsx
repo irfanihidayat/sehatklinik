@@ -10,7 +10,7 @@ import { NavLink } from "./nav-link";
 export function PublicMobileNav() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <Button
         variant="ghost"
         size="icon"
@@ -25,22 +25,28 @@ export function PublicMobileNav() {
         <nav
           id="public-mobile-menu"
           aria-label="Navigasi utama"
-          className="absolute inset-x-0 top-16 border-b border-border bg-surface px-4 pb-4 shadow-lg"
+          className="absolute inset-x-0 top-16 border-b md:top-20 border-border bg-surface px-4 pb-4 shadow-lg"
         >
           <ul className="flex flex-col py-2">
-            {publicNav.map((item) => (
+            {[{ title: "Beranda", href: "/", available: true }, ...publicNav].map((item) => (
               <li key={item.href}>
                 <NavLink
                   item={item}
+                  exact={item.href === "/"}
                   onNavigate={() => setOpen(false)}
                   className="flex items-center rounded-lg px-3 py-3 font-medium"
                 />
               </li>
             ))}
           </ul>
-          <Link href="/masuk" onClick={() => setOpen(false)} className={buttonVariants({ variant: "outline", className: "w-full" })}>
-            Masuk
-          </Link>
+          <div className="grid gap-2">
+            <Link href="/booking" onClick={() => setOpen(false)} className={buttonVariants({ className: "w-full rounded-full" })}>
+              Booking Sekarang
+            </Link>
+            <Link href="/masuk" onClick={() => setOpen(false)} className={buttonVariants({ variant: "outline", className: "w-full rounded-full" })}>
+              Masuk
+            </Link>
+          </div>
         </nav>
       ) : null}
     </div>
