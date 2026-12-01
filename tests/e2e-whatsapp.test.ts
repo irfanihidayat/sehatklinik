@@ -95,10 +95,10 @@ test("worker memproses outbox; tanpa token tercatat SIMULASI, bukan terkirim", a
   assert.equal((await logStatus(ids.booking, "appointment_reminder_1d"))!.status, "PENDING", "pengingat menunggu jadwalnya");
 
   // dijalankan ulang → tidak ada pengiriman ganda
-  const again = (await (await cron(`Bearer ${CRON}`)).json()) as { claimed: number };
+  const again = (await (await cron(`Bearer ${CRON}`)).json()) as { status: string; summary?: { claimed: number } };
   const { count } = await admin.from("notification_logs").select("id", { count: "exact", head: true }).eq("booking_id", ids.booking).in("status", ["SENT", "SIMULATED"]);
   assert.equal(count, 2);
-  assert.ok(again.claimed >= 0);
+  assert.equal(again.status, "SUCCEEDED");
 });
 
 test("pembatalan di UI langsung memproses notifikasi (after) tanpa menunggu cron", async () => {

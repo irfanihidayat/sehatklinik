@@ -3,6 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { getWhatsAppProvider } from "@/server/integrations/whatsapp/provider";
+import { getJobHealth, STALE_MINUTES } from "@/features/jobs/queries";
+import { Badge } from "@/components/ui/badge";
+import { formatDateTime } from "@/lib/format";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -26,6 +29,7 @@ export default async function SettingsPage() {
   const prod = process.env.MIDTRANS_IS_PRODUCTION === "true";
   const wa = getWhatsAppProvider();
   const cron = (process.env.CRON_SECRET ?? "").length >= 16;
+  const jobs = await getJobHealth();
 
   return (
     <div className="space-y-6">
@@ -42,6 +46,28 @@ export default async function SettingsPage() {
               detail={cron ? "CRON_SECRET terkonfigurasi. Pastikan jadwal cron aktif di platform hosting." : "CRON_SECRET belum diisi (min. 16 karakter); pengingat tidak akan terkirim."} />
             <Row ok={Boolean(appUrl) && !appUrl.includes("localhost")} label="URL aplikasi"
               detail={appUrl ? `${appUrl}${appUrl.includes("localhost") ? " (lokal — ganti saat deploy)" : ""}` : "NEXT_PUBLIC_APP_URL belum diisi."} />
+          </ul>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="space-y-3">
+          <p className="font-semibold">Job terjadwal</p>
+          <p className="text-sm text-muted">Dipanggil oleh penjadwal (cron) dengan <code>Authorization: Bearer CRON_SECRET</code>. Disarankan tiap 5 menit.</p>
+          <ul className="divide-y divide-border">
+            {jobs.map((j) => (
+              <li key={j.key} className="space-y-1 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{j.label}</span>
+                  {j.failing ? <Badge tone="danger">Run terakhir gagal</Badge> : j.stale ? <Badge tone="warning">Tidak berjalan &gt; {STALE_MINUTES} menit</Badge> : <Badge tone="success">Normal</Badge>}
+                </div>
+                <p className="font-mono text-xs text-muted [overflow-wrap:anywhere]">{j.path}</p>
+                <p className="text-sm text-muted">
+                  Sukses terakhir: {j.lastSuccess ? `${formatDateTime(j.lastSuccess.started_at)} WIB` : "belum pernah"}
+                  {j.lastSuccess?.summary ? <span className="block font-mono text-xs [overflow-wrap:anywhere]">{JSON.stringify(j.lastSuccess.summary)}</span> : null}
+                </p>
+                {j.failing && j.last?.error ? <p className="text-sm text-danger">{j.last.error}</p> : null}
+              </li>
+            ))}
           </ul>
         </CardContent>
       </Card>

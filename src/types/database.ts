@@ -395,6 +395,36 @@ export type Database = {
         }
         Relationships: []
       }
+      job_runs: {
+        Row: {
+          error: string | null
+          finished_at: string | null
+          id: string
+          job: string
+          started_at: string
+          status: Database["public"]["Enums"]["job_status"]
+          summary: Json | null
+        }
+        Insert: {
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          job: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["job_status"]
+          summary?: Json | null
+        }
+        Update: {
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          job?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["job_status"]
+          summary?: Json | null
+        }
+        Relationships: []
+      }
       notification_logs: {
         Row: {
           attempt_count: number
@@ -975,6 +1005,10 @@ export type Database = {
       }
       dashboard_summary: { Args: never; Returns: Json }
       expire_overdue_bookings: { Args: never; Returns: number }
+      finish_job_run: {
+        Args: { p_error: string; p_id: string; p_ok: boolean; p_summary: Json }
+        Returns: undefined
+      }
       get_available_slots: {
         Args: { p_date: string; p_doctor_id: string; p_service_id: string }
         Returns: {
@@ -998,6 +1032,7 @@ export type Database = {
           payment_id: string
         }[]
       }
+      prune_job_runs: { Args: never; Returns: number }
       record_manual_refund: {
         Args: { p_amount: number; p_note: string; p_payment_id: string }
         Returns: Database["public"]["Enums"]["payment_status"]
@@ -1011,6 +1046,7 @@ export type Database = {
         Returns: undefined
       }
       retry_notification: { Args: { p_id: string }; Returns: undefined }
+      start_job_run: { Args: { p_job: string }; Returns: string }
       time_to_minutes: { Args: { t: string }; Returns: number }
       transition_booking_status: {
         Args: {
@@ -1032,6 +1068,7 @@ export type Database = {
         | "CANCELLED"
         | "NO_SHOW"
         | "EXPIRED"
+      job_status: "RUNNING" | "SUCCEEDED" | "FAILED" | "SKIPPED"
       notification_status:
         | "PENDING"
         | "PROCESSING"
@@ -1189,6 +1226,7 @@ export const Constants = {
         "NO_SHOW",
         "EXPIRED",
       ],
+      job_status: ["RUNNING", "SUCCEEDED", "FAILED", "SKIPPED"],
       notification_status: [
         "PENDING",
         "PROCESSING",

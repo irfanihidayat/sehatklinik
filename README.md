@@ -27,6 +27,7 @@ npm run test:booking # booking engine: slot, concurrency, expire, batal, resched
 npm run test:payment # status pembayaran: idempotensi, urutan acak, nominal, refund manual
 npm run test:notification # outbox WhatsApp: trigger, idempotensi, pengingat, klaim paralel, retry
 npm run test:admin   # angka dashboard, bayar di klinik, akun nonaktif
+npm run test:jobs    # penguncian job, kedaluwarsa idempotent, zona waktu pengingat
 # E2E (Chrome terpasang): jalankan server BARU dulu (tes booking membuat katalog langsung via DB,
 # sehingga server yang sudah lama berjalan bisa menyajikan katalog lama dari cache)
 export E2E_CRON_SECRET="e2e-$(openssl rand -hex 16)"
@@ -86,6 +87,7 @@ Signup publik selalu menjadi `PATIENT`.
 - Fase 8 (admin): selesai — dashboard (definisi angka di migration `20261201001300_admin_dashboard.sql`),
   aturan klinik, pembayaran, pasien, pengguna & role, audit log, pengaturan. Menu per role hanya tampilan;
   otorisasi tetap di server.
+- Fase 9 (cron): selesai. Lihat bagian "Cron" di bawah.
 
 ## Pembayaran (Midtrans)
 
@@ -113,3 +115,20 @@ Signup publik selalu menjadi `PATIENT`.
   (min. 16 karakter). Wajib dijadwalkan (mis. tiap 5 menit) agar pengingat H-1/hari H terkirim.
 - "Diterima provider" berarti pesan masuk antrean Fonnte, bukan bukti diterima di ponsel pasien.
 - Provider lain (WhatsApp Cloud API) belum diimplementasikan.
+
+## Cron
+
+| Endpoint | Fungsi | Jadwal disarankan |
+|---|---|---|
+| `/api/cron/booking-expiration` | Rekonsiliasi pembayaran tertunda ke Midtrans (Get Status), lalu kedaluwarsakan booking belum dibayar | tiap 5 menit |
+| `/api/cron/appointment-reminders` | Kirim notifikasi jatuh tempo (pengingat H-1 & hari H, retry) | tiap 5 menit |
+
+- Header wajib: `Authorization: Bearer $CRON_SECRET` (GET atau POST).
+- Aman dijalankan berulang/bersamaan: satu run per job (dijaga database), pemanggilan tumpang tindih
+  dicatat `SKIPPED`, run macet > 15 menit ditandai `FAILED`. Riwayat & status di **Admin → Pengaturan**.
+- Lokal: `npm run cron:dev` (memanggil kedua endpoint tiap 60 detik ke `NEXT_PUBLIC_APP_URL`).
+- Production — pilih salah satu:
+  - **Vercel Cron**: hanya paket Pro yang mendukung jadwal per 5 menit (Hobby: maksimal sekali sehari — tidak cukup
+    untuk pengingat). Vercel otomatis mengirim `Authorization: Bearer $CRON_SECRET`.
+  - **Supabase `pg_cron` + `pg_net`** memanggil URL production dengan secret dari Supabase Vault.
+  - **Penjadwal eksternal** (mis. GitHub Actions terjadwal, cron-job.org) dengan header yang sama.
