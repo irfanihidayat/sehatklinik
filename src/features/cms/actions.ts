@@ -1,6 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -10,7 +9,8 @@ import { writeAudit } from "@/server/audit";
 import { TAGS } from "@/features/public/cache-tags";
 import type { FormState } from "@/features/auth/form-state";
 import type { Json } from "@/types/database";
-import { detectImageType, MAX_IMAGE_BYTES, MEDIA_BUCKET } from "./media";
+import { uploadImage } from "@/server/media-upload";
+import { MEDIA_BUCKET } from "./media";
 import { faqSchema, pageSchema, uuidSchema } from "./schemas";
 import { clinicProfileSchema, heroSchema, highlightsSchema, seoSchema, type SettingKey } from "./settings";
 
@@ -230,23 +230,6 @@ export async function saveClinicSettings(_prev: FormState, fd: FormData): Promis
   }
   if (!(await upsertSettings(actor.id, { "clinic.profile": clinic.data, "seo.default": seo.data }))) return failed();
   return { status: "success", message: "Informasi klinik disimpan." };
-}
-
-/** Upload gambar ke bucket media. Tipe diverifikasi dari isi file (magic bytes), bukan dari klaim browser. */
-async function uploadImage(file: File, folder: "hero" | "doctors"): Promise<{ path: string } | { error: string }> {
-  if (file.size > MAX_IMAGE_BYTES) return { error: "Ukuran gambar maksimal 2 MB." };
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = detectImageType(bytes);
-  if (!type) return { error: "Format gambar harus JPG, PNG, atau WebP." };
-
-  const path = `${folder}/${randomUUID()}.${type.ext}`;
-  const supabase = await createClient(); // storage RLS: hanya ADMIN yang boleh upload
-  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, bytes, {
-    contentType: type.mime,
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  return error ? { error: "Gagal mengunggah gambar." } : { path };
 }
 
 export async function saveHomeSettings(_prev: FormState, fd: FormData): Promise<FormState> {

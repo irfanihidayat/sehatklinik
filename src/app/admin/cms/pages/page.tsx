@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format";
-import { BackLink } from "../back-link";
+import { BackLink } from "@/components/admin/back-link";
 
 export const metadata: Metadata = { title: "Halaman · CMS" };
 

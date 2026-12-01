@@ -3,7 +3,7 @@ import { getSettingsForEdit } from "@/features/cms/admin-queries";
 import { mediaUrl } from "@/features/cms/media";
 import { HomeSettingsForm } from "@/components/admin/cms/home-settings-form";
 import { PageHeader } from "@/components/ui/page-header";
-import { BackLink } from "../back-link";
+import { BackLink } from "@/components/admin/back-link";
 
 export const metadata: Metadata = { title: "Beranda · CMS" };
 

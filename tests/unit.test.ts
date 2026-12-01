@@ -83,3 +83,84 @@ describe("safeNextPath (open redirect)", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Jadwal (Fase 4)
+// ---------------------------------------------------------------------------
+import { findOverlap, isRealDate, todayInClinic, toMinutes, type WeeklyBlock } from "../src/features/schedules/logic.ts";
+import { exceptionSchema, scheduleSchema, serviceSchema } from "../src/features/catalog/schemas.ts";
+
+const block = (over: Partial<WeeklyBlock>): WeeklyBlock => ({
+  day_of_week: 1, start_time: "08:00", end_time: "12:00", is_active: true, effective_from: null, effective_until: null, ...over,
+});
+
+describe("findOverlap", () => {
+  const existing = [block({ id: "a" })];
+  test("bentrok pada hari & jam yang beririsan", () => {
+    assert.equal(findOverlap(block({ start_time: "11:30", end_time: "13:00" }), existing)?.id, "a");
+  });
+  test("berbatasan tepat tidak bentrok", () => {
+    assert.equal(findOverlap(block({ start_time: "12:00", end_time: "16:00" }), existing), undefined);
+  });
+  test("hari berbeda / blok nonaktif tidak bentrok", () => {
+    assert.equal(findOverlap(block({ day_of_week: 2 }), existing), undefined);
+    assert.equal(findOverlap(block({}), [block({ id: "b", is_active: false })]), undefined);
+  });
+  test("periode berlaku yang tidak beririsan tidak bentrok", () => {
+    const old = [block({ id: "x", effective_until: "2026-12-31" })];
+    assert.equal(findOverlap(block({ effective_from: "2027-01-01" }), old), undefined);
+    assert.equal(findOverlap(block({ effective_from: "2026-12-31" }), old)?.id, "x");
+  });
+  test("mengubah blok yang sama tidak dianggap bentrok dengan dirinya", () => {
+    assert.equal(findOverlap(block({ id: "a" }), existing), undefined);
+  });
+});
+
+describe("validasi jadwal", () => {
+  const base = { dayOfWeek: "1", startTime: "08:00", endTime: "12:00", slotIntervalMinutes: "30", effectiveFrom: "", effectiveUntil: "" };
+  test("jadwal valid", () => assert.ok(scheduleSchema.safeParse(base).success));
+  test("jam selesai sebelum jam mulai ditolak", () => assert.equal(scheduleSchema.safeParse({ ...base, endTime: "07:00" }).success, false));
+  test("rentang lebih pendek dari interval ditolak", () => {
+    assert.equal(scheduleSchema.safeParse({ ...base, endTime: "08:20" }).success, false);
+  });
+  test("interval di luar batas & jam tidak valid ditolak", () => {
+    assert.equal(scheduleSchema.safeParse({ ...base, slotIntervalMinutes: "2" }).success, false);
+    assert.equal(scheduleSchema.safeParse({ ...base, startTime: "25:00" }).success, false);
+    assert.equal(scheduleSchema.safeParse({ ...base, dayOfWeek: "7" }).success, false);
+  });
+  test("periode berlaku terbalik ditolak", () => {
+    assert.equal(scheduleSchema.safeParse({ ...base, effectiveFrom: "2027-02-01", effectiveUntil: "2027-01-01" }).success, false);
+  });
+  test("pengecualian: jam wajib untuk tutup sebagian / jam khusus", () => {
+    const e = { date: "2027-01-05", startTime: "", endTime: "", reason: "" };
+    assert.ok(exceptionSchema.safeParse({ ...e, kind: "CLOSED_ALL_DAY" }).success);
+    assert.equal(exceptionSchema.safeParse({ ...e, kind: "SPECIAL_HOURS" }).success, false);
+    assert.ok(exceptionSchema.safeParse({ ...e, kind: "CLOSED_HOURS", startTime: "10:00", endTime: "11:00" }).success);
+    assert.equal(exceptionSchema.safeParse({ ...e, kind: "CLOSED_HOURS", startTime: "11:00", endTime: "10:00" }).success, false);
+  });
+  test("tarif & durasi layanan", () => {
+    const s = { name: "x", slug: "x", description: "", durationMinutes: "30", price: "150000", sortOrder: "0" };
+    assert.ok(serviceSchema.safeParse(s).success);
+    assert.equal(serviceSchema.safeParse({ ...s, price: "-1" }).success, false);
+    assert.equal(serviceSchema.safeParse({ ...s, price: "1500.5" }).success, false);
+    assert.equal(serviceSchema.safeParse({ ...s, durationMinutes: "0" }).success, false);
+  });
+});
+
+describe("tanggal & zona waktu", () => {
+  test("isRealDate menolak tanggal tidak ada", () => {
+    assert.ok(isRealDate("2028-02-29"));
+    assert.equal(isRealDate("2027-02-29"), false);
+    assert.equal(isRealDate("2027-13-01"), false);
+    assert.equal(isRealDate("01/02/2027"), false);
+  });
+  test("todayInClinic memakai WIB di sekitar tengah malam", () => {
+    // 2027-01-05 16:59 UTC = 23:59 WIB (masih tanggal 5); 17:00 UTC = 00:00 WIB tanggal 6
+    assert.equal(todayInClinic(new Date("2027-01-05T16:59:00Z")), "2027-01-05");
+    assert.equal(todayInClinic(new Date("2027-01-05T17:00:00Z")), "2027-01-06");
+  });
+  test("toMinutes", () => {
+    assert.equal(toMinutes("08:30"), 510);
+    assert.equal(toMinutes("08:30:00"), 510);
+  });
+});

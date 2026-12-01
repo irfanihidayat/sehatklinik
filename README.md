@@ -68,3 +68,6 @@ Signup publik selalu menjadi `PATIENT`.
 - Fase 3 (website publik & CMS): selesai. Konten CMS memakai format teks sederhana
   (`## judul`, `- daftar`) yang dirender sebagai elemen React — tidak ada HTML dari CMS.
   Gambar disimpan di bucket Supabase `public-media` (hanya ADMIN yang dapat upload).
+- Fase 4 (dokter, layanan, jadwal): selesai. Jadwal mingguan yang tumpang tindih ditolak oleh
+  exclusion constraint database. Dokter/layanan tidak dihapus, hanya dinonaktifkan.
+  Semantik `schedule_exceptions` didokumentasikan di migration `20261201000600_schedules.sql`.

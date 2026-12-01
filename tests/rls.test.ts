@@ -96,6 +96,8 @@ before(async () => {
 });
 
 after(async () => {
+  await admin.from("schedule_exceptions").delete().like("reason", `rls-test ${runId}%`);
+  await admin.from("doctor_schedules").delete().in("doctor_id", [ids.doctor, ids.doctor2, ids.inactiveDoctor].filter(Boolean));
   await admin.from("faqs").delete().like("question", `rls-test ${runId}%`);
   await admin.from("site_pages").delete().like("slug", `rls-test-${runId}%`);
   await admin.storage.from("public-media").remove([`hero/rls-test-${runId}-admin.png`, `hero/rls-test-${runId}-recep.png`]);
@@ -327,5 +329,101 @@ describe("CMS", () => {
   test("bucket menolak tipe file selain gambar", async () => {
     const { error } = await adminUser.storage.from("public-media").upload(`hero/rls-test-${runId}.html`, new TextEncoder().encode("<script>"), { contentType: "text/html" });
     assert.ok(error);
+  });
+});
+
+describe("jadwal & katalog (Fase 4)", () => {
+  before(async () => {
+    const d = await admin.from("doctors").insert({ full_name: `rls-test nonaktif ${runId}`, specialty: "Uji", is_active: false }).select("id").single();
+    assert.ifError(d.error);
+    ids.inactiveDoctor = d.data!.id;
+    const s = await admin.from("doctor_schedules").insert([
+      { doctor_id: ids.doctor, day_of_week: 1, start_time: "08:00", end_time: "12:00" },
+      { doctor_id: ids.inactiveDoctor, day_of_week: 1, start_time: "08:00", end_time: "12:00" },
+    ]);
+    assert.ifError(s.error);
+    const ds = await admin.from("doctor_services").insert([
+      { doctor_id: ids.doctor, service_id: ids.service },
+      { doctor_id: ids.doctor, service_id: ids.inactiveService },
+    ]);
+    assert.ifError(ds.error);
+  });
+
+  test("jadwal yang tumpang tindih ditolak database", async () => {
+    const { error } = await admin.from("doctor_schedules").insert({ doctor_id: ids.doctor, day_of_week: 1, start_time: "11:00", end_time: "13:00" });
+    assert.equal(error?.code, "23P01");
+  });
+
+  test("jadwal berbatasan / hari lain / periode berbeda diterima", async () => {
+    const r = await admin.from("doctor_schedules").insert([
+      { doctor_id: ids.doctor, day_of_week: 1, start_time: "12:00", end_time: "14:00" },
+      { doctor_id: ids.doctor, day_of_week: 2, start_time: "08:00", end_time: "12:00" },
+      { doctor_id: ids.doctor, day_of_week: 3, start_time: "08:00", end_time: "12:00", effective_until: "2098-12-31" },
+      { doctor_id: ids.doctor, day_of_week: 3, start_time: "09:00", end_time: "12:00", effective_from: "2099-01-01" },
+    ]);
+    assert.ifError(r.error);
+  });
+
+  test("blok nonaktif tidak memicu bentrok", async () => {
+    const r = await admin.from("doctor_schedules").insert({ doctor_id: ids.doctor, day_of_week: 1, start_time: "09:00", end_time: "10:00", is_active: false });
+    assert.ifError(r.error);
+  });
+
+  test("rentang lebih pendek dari interval ditolak", async () => {
+    const { error } = await admin.from("doctor_schedules").insert({ doctor_id: ids.doctor, day_of_week: 4, start_time: "08:00", end_time: "08:15", slot_interval_minutes: 30 });
+    assert.equal(error?.code, "23514");
+  });
+
+  test("jam praktik khusus tanpa jam ditolak; pengecualian duplikat ditolak", async () => {
+    const bad = await admin.from("schedule_exceptions").insert({ doctor_id: ids.doctor, exception_date: "2099-01-05", is_closed: false, reason: `rls-test ${runId}` });
+    assert.equal(bad.error?.code, "23514");
+    const row = { doctor_id: ids.doctor, exception_date: "2099-01-05", is_closed: true, reason: `rls-test ${runId}` };
+    assert.ifError((await admin.from("schedule_exceptions").insert(row)).error);
+    assert.equal((await admin.from("schedule_exceptions").insert(row)).error?.code, "23505");
+  });
+
+  test("publik tidak melihat dokter nonaktif beserta jadwalnya", async () => {
+    const d = await anon.from("doctors").select("id").eq("id", ids.inactiveDoctor);
+    assert.equal(d.data!.length, 0);
+    const s = await anon.from("doctor_schedules").select("id").eq("doctor_id", ids.inactiveDoctor);
+    assert.equal(s.data!.length, 0);
+    const own = await anon.from("doctor_schedules").select("id").eq("doctor_id", ids.doctor).eq("is_active", true);
+    assert.ok(own.data!.length > 0);
+  });
+
+  test("publik tidak melihat penugasan ke layanan nonaktif", async () => {
+    const { data } = await anon.from("doctor_services").select("service_id").eq("doctor_id", ids.doctor);
+    assert.deepEqual(data!.map((r) => r.service_id), [ids.service]);
+  });
+
+  test("resepsionis & dokter tidak dapat mengubah jadwal", async () => {
+    for (const c of [receptionist, doctor]) {
+      const ins = await c.from("doctor_schedules").insert({ doctor_id: ids.doctor, day_of_week: 5, start_time: "08:00", end_time: "12:00" });
+      assert.ok(ins.error);
+      const ex = await c.from("schedule_exceptions").insert({ doctor_id: ids.doctor, exception_date: "2099-02-01", reason: `rls-test ${runId} x` });
+      assert.ok(ex.error);
+    }
+  });
+
+  test("admin dapat mengelola jadwal & penugasan", async () => {
+    const r = await adminUser.from("doctor_schedules").insert({ doctor_id: ids.doctor2, day_of_week: 5, start_time: "08:00", end_time: "12:00" });
+    assert.ifError(r.error);
+    const a = await adminUser.from("doctor_services").insert({ doctor_id: ids.doctor2, service_id: ids.service });
+    assert.ifError(a.error);
+    await admin.from("doctor_services").delete().eq("doctor_id", ids.doctor2);
+  });
+
+  test("count_active_bookings_on menghitung booking terdampak (WIB)", async () => {
+    // booking A: 2099-01-05 02:00–02:30 UTC = 09:00–09:30 WIB
+    const all = await adminUser.rpc("count_active_bookings_on", { p_date: "2099-01-05", p_doctor_id: ids.doctor });
+    assert.equal(all.data, 1);
+    const hit = await adminUser.rpc("count_active_bookings_on", { p_date: "2099-01-05", p_doctor_id: ids.doctor, p_start: "09:15", p_end: "10:00" });
+    assert.equal(hit.data, 1);
+    const miss = await adminUser.rpc("count_active_bookings_on", { p_date: "2099-01-05", p_doctor_id: ids.doctor, p_start: "10:00", p_end: "11:00" });
+    assert.equal(miss.data, 0);
+    const pat = await patientB.rpc("count_active_bookings_on", { p_date: "2099-01-05", p_doctor_id: ids.doctor });
+    assert.equal(pat.data, 0, "pasien lain tidak dapat menghitung booking orang lain (RLS)");
+    const anonCall = await anon.rpc("count_active_bookings_on", { p_date: "2099-01-05" });
+    assert.ok(anonCall.error, "anon tidak boleh memanggil fungsi ini");
   });
 });

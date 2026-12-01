@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageEditor } from "@/components/admin/cms/page-editor";
 import { PageHeader } from "@/components/ui/page-header";
-import { BackLink } from "../../back-link";
+import { BackLink } from "@/components/admin/back-link";
 
 export const metadata: Metadata = { title: "Halaman baru · CMS" };
 

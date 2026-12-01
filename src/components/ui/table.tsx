@@ -1,9 +1,13 @@
 import { cn } from "@/lib/utils";
 
-/** Wrapper dengan scroll horizontal aman di layar kecil (UI_UX_SPEC §3.17). */
+/**
+ * Wrapper dengan scroll horizontal aman di layar kecil (UI_UX_SPEC §3.17).
+ * `relative` wajib: elemen `sr-only` (position: absolute) di dalam tabel harus terkurung
+ * di wrapper ini, bukan diposisikan relatif ke dokumen (menyebabkan scroll horizontal halaman).
+ */
 export function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="w-full overflow-x-auto rounded-[var(--radius-card)] border border-border bg-surface">
+    <div className="relative w-full overflow-x-auto rounded-[var(--radius-card)] border border-border bg-surface">
       <table className={cn("w-full min-w-[640px] text-left text-sm", className)} {...props} />
     </div>
   );

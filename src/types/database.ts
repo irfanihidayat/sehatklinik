@@ -881,7 +881,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      count_active_bookings_on: {
+        Args: {
+          p_date: string
+          p_doctor_id?: string
+          p_end?: string
+          p_start?: string
+        }
+        Returns: number
+      }
+      time_to_minutes: { Args: { t: string }; Returns: number }
     }
     Enums: {
       app_role: "ADMIN" | "RECEPTIONIST" | "DOCTOR" | "PATIENT"
