@@ -51,8 +51,14 @@ export function BookingSummary({ booking, status, showPatient }: {
   );
 }
 
-export function PaymentSummary({ booking, status }: { booking: BookingDetail; status: Status }) {
+export function PaymentSummary({ booking, status, children, showGatewayRef }: {
+  booking: BookingDetail;
+  status: Status;
+  children?: React.ReactNode;
+  showGatewayRef?: boolean;
+}) {
   const payment = booking.payments.at(-1);
+  const online = payment && payment.payment_type !== "ONSITE";
   return (
     <Card>
       <CardContent className="space-y-3">
@@ -65,17 +71,28 @@ export function PaymentSummary({ booking, status }: { booking: BookingDetail; st
               <div><dt className="text-muted">Status</dt><dd><StatusBadge kind="payment" status={payment.status} /></dd></div>
             </>
           ) : null}
+          {payment && Number(payment.refunded_amount) > 0 ? (
+            <div><dt className="text-muted">Sudah direfund (manual)</dt><dd className="font-semibold">{formatRupiah(payment.refunded_amount)}</dd></div>
+          ) : null}
+          {payment?.paid_at ? <div><dt className="text-muted">Dibayar</dt><dd>{formatDateTime(payment.paid_at)} WIB</dd></div> : null}
+          {showGatewayRef && payment && online ? (
+            <div className="sm:col-span-2"><dt className="text-muted">Referensi gateway</dt><dd className="break-all font-mono text-xs">{payment.gateway_order_id}{payment.gateway_transaction_id ? ` · ${payment.gateway_transaction_id}` : ""}{payment.gateway_status ? ` · ${payment.gateway_status}` : ""}</dd></div>
+          ) : null}
         </dl>
-        {status === "PENDING_PAYMENT" && payment?.payment_type !== "ONSITE" ? (
+        {showGatewayRef && payment?.needs_attention ? (
+          <Alert tone="danger" title="Perlu tindakan">Pembayaran diterima setelah booking ditutup atau ada ketidaksesuaian data. Tindak lanjuti (mis. refund manual).</Alert>
+        ) : null}
+        {payment?.refund_note && showGatewayRef ? <p className="whitespace-pre-line text-xs text-muted">{payment.refund_note}</p> : null}
+        {status === "PENDING_PAYMENT" && online ? (
           <Alert tone="warning" title="Menunggu pembayaran">
-            Booking belum terkonfirmasi sampai pembayaran diterima dan diverifikasi sistem.
+            Booking terkonfirmasi setelah pembayaran diterima dan diverifikasi sistem.
             {booking.expires_at ? <> Batas pembayaran: <strong>{formatDateTime(booking.expires_at)} WIB</strong>.</> : null}
-            {" "}Pembayaran online belum tersedia pada versi ini; hubungi klinik untuk informasi pembayaran.
           </Alert>
         ) : null}
         {payment?.payment_type === "ONSITE" && status === "CONFIRMED" ? (
           <p className="text-sm text-muted">Pembayaran dilakukan di klinik saat kunjungan.</p>
         ) : null}
+        {children}
       </CardContent>
     </Card>
   );

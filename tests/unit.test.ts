@@ -258,3 +258,47 @@ describe("waktu booking (WIB)", () => {
     assert.ok(createBookingSchema.safeParse({ ...base, start: "2027-01-05T01:30:00+00:00" }).success);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Midtrans (Fase 6)
+// ---------------------------------------------------------------------------
+import { computeSignature, eventKey, ORDER_ID_RE, parseAmount, redactPayload, verifySignature } from "../src/server/integrations/payment/midtrans-core.ts";
+
+describe("Midtrans: signature & payload", () => {
+  const key = "SB-Mid-server-TESTKEY";
+  const base = { order_id: "SK261201-ABCDEF-1", status_code: "200", gross_amount: "150000.00", transaction_status: "settlement" };
+  const signed = { ...base, signature_key: computeSignature(base.order_id, base.status_code, base.gross_amount, key) };
+
+  test("signature valid diterima", () => assert.equal(verifySignature(signed, key), true));
+  test("signature ditolak bila field diubah (nominal/order/status code) atau key salah", () => {
+    assert.equal(verifySignature({ ...signed, gross_amount: "1.00" }, key), false);
+    assert.equal(verifySignature({ ...signed, order_id: "SK261201-ABCDEF-2" }, key), false);
+    assert.equal(verifySignature({ ...signed, status_code: "201" }, key), false);
+    assert.equal(verifySignature(signed, "SB-Mid-server-OTHER"), false);
+  });
+  test("gross_amount dipakai persis seperti dikirim (\"150000.00\" ≠ \"150000\")", () => {
+    assert.equal(verifySignature({ ...signed, gross_amount: "150000" }, key), false);
+  });
+  test("signature kosong/format salah ditolak tanpa exception", () => {
+    for (const sig of [undefined, "", "abc", "z".repeat(128), 123]) {
+      assert.equal(verifySignature({ ...base, signature_key: sig }, key), false);
+    }
+  });
+  test("redaksi membuang signature & data instrumen", () => {
+    const r = redactPayload({ ...signed, masked_card: "4811-1114", va_numbers: [{ va_number: "123" }] } as never);
+    assert.equal("signature_key" in r, false);
+    assert.equal("masked_card" in r, false);
+    assert.equal(r.order_id, base.order_id);
+  });
+  test("kunci idempotensi stabil per transaksi+status", () => {
+    const a = eventKey({ ...base, transaction_id: "t1" });
+    assert.equal(a, eventKey({ ...base, transaction_id: "t1" }));
+    assert.notEqual(a, eventKey({ ...base, transaction_id: "t1", transaction_status: "pending", status_code: "201" }));
+  });
+  test("parseAmount & format order ID", () => {
+    assert.equal(parseAmount("150000.00"), 150000);
+    assert.ok(Number.isNaN(parseAmount("1e5")));
+    assert.ok(ORDER_ID_RE.test("SK261201-ABCDEF-1"));
+    assert.equal(ORDER_ID_RE.test("../etc"), false);
+  });
+});

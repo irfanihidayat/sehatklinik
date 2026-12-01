@@ -17,7 +17,7 @@ const DETAIL_SELECT = `
   services(name, duration_minutes),
   doctors(full_name, specialty),
   patients(id, patient_code, full_name, phone, email),
-  payments(id, amount, payment_type, status, gateway, gateway_order_id, paid_at, created_at),
+  payments(id, amount, payment_type, status, gateway, gateway_order_id, gateway_transaction_id, gateway_status, paid_at, created_at, refunded_amount, refund_note, needs_attention),
   booking_status_history(id, from_status, to_status, reason, created_at)
 ` as const;
 

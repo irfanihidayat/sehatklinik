@@ -634,10 +634,15 @@ export type Database = {
           currency: string
           gateway: string
           gateway_order_id: string
+          gateway_status: string | null
           gateway_transaction_id: string | null
           id: string
+          needs_attention: boolean
           paid_at: string | null
           payment_type: Database["public"]["Enums"]["payment_type"]
+          refund_note: string | null
+          refunded_amount: number
+          snap_redirect_url: string | null
           snap_token: string | null
           status: Database["public"]["Enums"]["payment_status"]
           updated_at: string
@@ -649,10 +654,15 @@ export type Database = {
           currency?: string
           gateway?: string
           gateway_order_id: string
+          gateway_status?: string | null
           gateway_transaction_id?: string | null
           id?: string
+          needs_attention?: boolean
           paid_at?: string | null
           payment_type: Database["public"]["Enums"]["payment_type"]
+          refund_note?: string | null
+          refunded_amount?: number
+          snap_redirect_url?: string | null
           snap_token?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           updated_at?: string
@@ -664,10 +674,15 @@ export type Database = {
           currency?: string
           gateway?: string
           gateway_order_id?: string
+          gateway_status?: string | null
           gateway_transaction_id?: string | null
           id?: string
+          needs_attention?: boolean
           paid_at?: string | null
           payment_type?: Database["public"]["Enums"]["payment_type"]
+          refund_note?: string | null
+          refunded_amount?: number
+          snap_redirect_url?: string | null
           snap_token?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           updated_at?: string
@@ -881,6 +896,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_payment_status: {
+        Args: {
+          p_currency: string
+          p_event_key: string
+          p_event_type: string
+          p_fraud_status: string
+          p_gross_amount: number
+          p_order_id: string
+          p_payload_redacted: Json
+          p_signature_valid: boolean
+          p_transaction_id: string
+          p_transaction_status: string
+        }
+        Returns: string
+      }
       cancel_booking: {
         Args: { p_booking_id: string; p_reason?: string }
         Returns: {
@@ -917,6 +947,26 @@ export type Database = {
           slot_end: string
           slot_start: string
         }[]
+      }
+      prepare_payment: {
+        Args: { p_booking_id: string }
+        Returns: {
+          amount: number
+          booking_code: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          existing_redirect_url: string
+          existing_token: string
+          expires_at: string
+          item_name: string
+          order_id: string
+          payment_id: string
+        }[]
+      }
+      record_manual_refund: {
+        Args: { p_amount: number; p_note: string; p_payment_id: string }
+        Returns: Database["public"]["Enums"]["payment_status"]
       }
       reschedule_booking: {
         Args: { p_booking_id: string; p_new_start: string }
