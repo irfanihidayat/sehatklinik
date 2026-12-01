@@ -26,7 +26,7 @@ export default async function HomePage() {
   // dengan komposisi ini.
   const features = highlights.items.slice(0, 4);
   // Gambar hero dari CMS (Admin → CMS → Beranda); foto bawaan hanya bila CMS belum diisi.
-  const FALLBACK_HERO = "/images/hero-doctor.jpg";
+  const FALLBACK_HERO = "/images/hero-doctor.webp";
   const desktopHero = mediaUrl(hero.imagePath) ?? FALLBACK_HERO;
   const mobileHero = mediaUrl(hero.mobileImagePath) ?? mediaUrl(hero.imagePath) ?? FALLBACK_HERO;
   const heroAlt = hero.imageAlt || "Dokter SehatKlinik";
@@ -36,26 +36,25 @@ export default async function HomePage() {
     <PublicShell>
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#e3f5ec] via-[#f1faf6] to-surface">
-        <div aria-hidden className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-end px-4 md:grid-cols-[1.05fr_1fr]">
-          <div className="relative z-10 max-w-[62%] space-y-5 pb-24 pt-10 sm:max-w-md md:max-w-xl md:pb-36 md:pt-20">
+        {/* Gambar hero sebagai latar penuh section */}
+        <Image src={mobileHero} alt={heroAlt} fill priority sizes="100vw" className="object-cover object-top md:hidden" />
+        <Image src={desktopHero} alt={heroAlt} fill priority sizes="100vw" className="hidden object-cover object-[center_18%] md:block" />
+        {/* Lapisan gradasi agar teks tetap terbaca di atas foto */}
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#f1faf6] from-15% via-[#f1faf6]/70 via-45% to-transparent to-75% md:from-0% md:via-40% md:to-65%" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface/90 to-transparent" />
+        <div className="relative mx-auto max-w-6xl px-4">
+          <div className="relative z-10 max-w-[62%] space-y-5 pb-28 pt-12 sm:max-w-md md:max-w-xl md:pb-40 md:pt-24">
             <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               {hero.title}
               {hero.titleHighlight ? <span className="block text-primary">{hero.titleHighlight}</span> : null}
             </h1>
-            {hero.subtitle ? <p className="text-sm text-foreground/75 sm:text-lg md:max-w-md">{hero.subtitle}</p> : null}
+            {hero.subtitle ? <p className="text-sm text-foreground/80 sm:text-lg md:max-w-md">{hero.subtitle}</p> : null}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <BookingCta size="lg" />
-              <Link href="/layanan" className={buttonVariants({ variant: "outline", size: "lg", className: "hidden rounded-full border-primary bg-transparent px-7 text-primary hover:bg-mint sm:inline-flex" })}>
+              <Link href="/layanan" className={buttonVariants({ variant: "outline", size: "lg", className: "hidden rounded-full border-primary bg-white/70 px-7 text-primary backdrop-blur hover:bg-mint sm:inline-flex" })}>
                 Lihat Layanan
               </Link>
             </div>
-          </div>
-          <div className="absolute inset-y-0 right-0 w-[48%] md:relative md:inset-auto md:h-[520px] md:w-full">
-            <Image src={mobileHero} alt={heroAlt} fill priority sizes="50vw"
-              className="object-cover object-[30%_top] md:hidden [mask-image:linear-gradient(to_right,transparent,black_22%,black_85%,transparent),linear-gradient(to_bottom,black_70%,transparent)] [mask-composite:intersect]" />
-            <Image src={desktopHero} alt={heroAlt} fill priority sizes="50vw"
-              className="hidden object-cover object-[30%_top] md:block [mask-image:linear-gradient(to_right,transparent,black_22%,black_85%,transparent),linear-gradient(to_bottom,black_70%,transparent)] [mask-composite:intersect]" />
           </div>
         </div>
       </section>
@@ -131,7 +130,7 @@ export default async function HomePage() {
           </div>
           <div className="absolute inset-y-0 right-0 w-[48%] md:w-[45%]">
             <Image
-              src="/images/family-cta.jpg"
+              src="/images/family-cta.webp"
               alt="Keluarga tersenyum bersama"
               fill
               sizes="(min-width: 768px) 520px, 50vw"

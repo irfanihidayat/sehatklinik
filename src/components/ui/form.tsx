@@ -9,8 +9,19 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return <textarea className={cn(field, "min-h-24 py-2", className)} {...props} />;
 }
-export function Select({ className, ...props }: React.ComponentProps<"select">) {
-  return <select className={cn(field, "h-10", className)} {...props} />;
+/** Chevron sendiri (panah bawaan browser terlalu mepet ke tepi kanan). */
+const CHEVRON =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")";
+
+export function Select({ className, style, multiple, ...props }: React.ComponentProps<"select">) {
+  return (
+    <select
+      multiple={multiple}
+      className={cn(field, "h-10", !multiple && "appearance-none bg-[length:1.125rem] bg-[position:right_0.875rem_center] bg-no-repeat pr-11", className)}
+      style={multiple ? style : { backgroundImage: CHEVRON, ...style }}
+      {...props}
+    />
+  );
 }
 export function Label({ className, ...props }: React.ComponentProps<"label">) {
   return <label className={cn("text-sm font-medium", className)} {...props} />;
