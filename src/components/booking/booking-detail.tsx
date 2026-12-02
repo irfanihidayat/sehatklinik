@@ -26,7 +26,7 @@ export function BookingSummary({ booking, status, showPatient }: {
 }) {
   return (
     <Card>
-      <CardContent className="space-y-4">
+      <CardContent className="@container space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs text-muted">Kode booking</p>
@@ -34,17 +34,17 @@ export function BookingSummary({ booking, status, showPatient }: {
           </div>
           <StatusBadge kind="booking" status={status} />
         </div>
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="grid gap-3 text-sm @md:grid-cols-2">
           <div><dt className="text-muted">Layanan</dt><dd className="font-semibold">{booking.services?.name} ({booking.services?.duration_minutes} menit)</dd></div>
           <div><dt className="text-muted">Dokter</dt><dd className="font-semibold">{booking.doctors?.full_name}</dd></div>
-          <div className="sm:col-span-2"><dt className="text-muted">Waktu</dt><dd className="font-semibold">{formatAppointment(booking.appointment_start)}–{clinicTimeOf(booking.appointment_end)} WIB</dd></div>
+          <div className="@md:col-span-2"><dt className="text-muted">Waktu</dt><dd className="font-semibold">{formatAppointment(booking.appointment_start)}–{clinicTimeOf(booking.appointment_end)} WIB</dd></div>
           {showPatient && booking.patients ? (
             <>
               <div><dt className="text-muted">Pasien</dt><dd className="font-semibold">{booking.patients.full_name} <span className="font-normal text-muted">({booking.patients.patient_code})</span></dd></div>
               <div><dt className="text-muted">Kontak</dt><dd className="font-semibold">{booking.patients.phone}</dd></div>
             </>
           ) : null}
-          {booking.notes ? <div className="sm:col-span-2"><dt className="text-muted">Catatan</dt><dd className="whitespace-pre-line">{booking.notes}</dd></div> : null}
+          {booking.notes ? <div className="@md:col-span-2"><dt className="text-muted">Catatan</dt><dd className="whitespace-pre-line">{booking.notes}</dd></div> : null}
         </dl>
       </CardContent>
     </Card>
@@ -63,7 +63,7 @@ export function PaymentSummary({ booking, status, children, showGatewayRef }: {
     <Card>
       <CardContent className="space-y-3">
         <p className="font-semibold">Pembayaran</p>
-        <dl className="grid gap-3 text-sm sm:grid-cols-3">
+        <dl className="grid gap-3 text-sm @md:grid-cols-3">
           <div><dt className="text-muted">Tarif layanan</dt><dd className="font-semibold">{formatRupiah(booking.price_snapshot)}</dd></div>
           {payment ? (
             <>
@@ -76,7 +76,7 @@ export function PaymentSummary({ booking, status, children, showGatewayRef }: {
           ) : null}
           {payment?.paid_at ? <div><dt className="text-muted">Dibayar</dt><dd>{formatDateTime(payment.paid_at)} WIB</dd></div> : null}
           {showGatewayRef && payment && online ? (
-            <div className="sm:col-span-2"><dt className="text-muted">Referensi gateway</dt><dd className="break-all font-mono text-xs">{payment.gateway_order_id}{payment.gateway_transaction_id ? ` · ${payment.gateway_transaction_id}` : ""}{payment.gateway_status ? ` · ${payment.gateway_status}` : ""}</dd></div>
+            <div className="@md:col-span-2"><dt className="text-muted">Referensi gateway</dt><dd className="break-all font-mono text-xs">{payment.gateway_order_id}{payment.gateway_transaction_id ? ` · ${payment.gateway_transaction_id}` : ""}{payment.gateway_status ? ` · ${payment.gateway_status}` : ""}</dd></div>
           ) : null}
         </dl>
         {showGatewayRef && payment?.needs_attention ? (

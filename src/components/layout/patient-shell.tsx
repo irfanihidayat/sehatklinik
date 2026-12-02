@@ -17,7 +17,7 @@ export function PatientShell({ userMenu, children }: { userMenu?: React.ReactNod
           {userMenu}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 sm:p-6 md:pb-6">{children}</main>
+      <main className="mx-auto w-full flex-1 px-4 py-4 pb-24 md:w-[30vw] md:min-w-[360px] md:max-w-[460px] md:py-6">{children}</main>
       <nav aria-label="Navigasi pasien" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface md:hidden">
         <ul className="grid grid-cols-3">
           {patientNav.map((item) => (
