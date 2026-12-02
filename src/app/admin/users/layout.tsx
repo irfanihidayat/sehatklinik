@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { AreaSkeleton } from "@/components/layout/area-skeleton";
+import { PageSkeleton } from "@/components/admin/page-skeleton";
 import { RoleGate } from "@/components/auth/role-gate";
 
 export default function Layout({ children }: LayoutProps<"/admin/users">) {
   return (
-    <Suspense fallback={<AreaSkeleton />}>
+    <Suspense fallback={<PageSkeleton title="Pengguna & role" variant="table" />}>
       <RoleGate roles={["ADMIN"]} path="/admin/users">{children}</RoleGate>
     </Suspense>
   );
