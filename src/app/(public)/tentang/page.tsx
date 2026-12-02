@@ -3,5 +3,5 @@ import { CmsPage, cmsPageMetadata } from "../cms-page";
 export const generateMetadata = () => cmsPageMetadata("tentang", "Tentang Klinik");
 
 export default function Page() {
-  return <CmsPage slug="tentang" fallbackTitle="Tentang Klinik" intro="Informasi mengenai klinik kami." />;
+  return <CmsPage narrow slug="tentang" fallbackTitle="Tentang Klinik" intro="Informasi mengenai klinik kami." />;
 }

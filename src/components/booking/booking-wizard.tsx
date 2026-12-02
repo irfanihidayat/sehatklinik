@@ -75,7 +75,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
   return (
     <div className="space-y-6">
-      <ol className="grid grid-cols-5 gap-1 sm:gap-2" aria-label="Langkah booking">
+      <ol className="grid grid-cols-5 gap-1" aria-label="Langkah booking">
         {STEPS.map((label, i) => (
           <li key={label} aria-current={i === step ? "step" : undefined} className="flex flex-col items-center gap-1 text-center">
             <span className={cn(
@@ -84,7 +84,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
             )}>
               {i < step ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
             </span>
-            <span className={cn("text-[11px] leading-tight sm:text-xs", i === step ? "font-semibold" : "text-muted")}>{label}</span>
+            <span className={cn("text-[11px] leading-tight", i === step ? "font-semibold" : "text-muted")}>{label}</span>
           </li>
         ))}
       </ol>
@@ -106,7 +106,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
                     }} />
                   <span className="flex-1">
                     <span className="block font-semibold">{s.name}</span>
-                    {s.description ? <span className="block text-sm text-muted line-clamp-2">{s.description}</span> : null}
+                    {s.description ? <span className="text-sm text-muted line-clamp-2">{s.description}</span> : null}
                     <span className="mt-1 flex gap-4 text-sm">
                       <span className="flex items-center gap-1 text-muted"><Clock className="h-4 w-4" aria-hidden />{s.duration_minutes} menit</span>
                       <span className="font-semibold text-primary-deep">{formatRupiah(s.price)}</span>
@@ -156,7 +156,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
               {context.kind === "anonymous" ? (
                 <div className="space-y-3">
                   <p className="text-sm text-muted">Masuk atau daftar akun pasien untuk melanjutkan. Pilihan Anda akan dipertahankan.</p>
-                  <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="flex flex-col gap-2">
                     <Link href={`/masuk?next=${encodeURIComponent(resumeUrl)}`} className={buttonVariants()}>Masuk</Link>
                     <Link href={`/daftar?next=${encodeURIComponent(resumeUrl)}`} className={buttonVariants({ variant: "outline" })}>Daftar akun pasien</Link>
                   </div>
@@ -164,7 +164,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
               ) : context.kind === "not-patient" ? (
                 <Alert tone="warning">Akun staf tidak dapat membuat booking melalui halaman ini.</Alert>
               ) : context.patient ? (
-                <dl className="grid gap-3 rounded-xl bg-mint/60 p-4 text-sm sm:grid-cols-3">
+                <dl className="grid gap-3 rounded-xl bg-mint/60 p-4 text-sm">
                   <div><dt className="text-muted">Nama</dt><dd className="font-semibold">{context.patient.full_name}</dd></div>
                   <div><dt className="text-muted">WhatsApp</dt><dd className="font-semibold">{context.patient.phone}</dd></div>
                   <div><dt className="text-muted">No. pasien</dt><dd className="font-semibold">{context.patient.patient_code}</dd></div>
@@ -222,7 +222,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
               <TextAreaField name="notes" label="Catatan untuk klinik (opsional)" state={state} maxLength={500}
                 hint="Catatan operasional singkat. Jangan menuliskan riwayat atau keluhan medis rinci." />
-              <SubmitButton className="w-full sm:w-auto" pendingText="Membuat booking…">Konfirmasi booking</SubmitButton>
+              <SubmitButton className="w-full" pendingText="Membuat booking…">Konfirmasi booking</SubmitButton>
             </form>
           ) : null}
         </CardContent>

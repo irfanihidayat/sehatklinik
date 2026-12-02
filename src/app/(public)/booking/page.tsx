@@ -7,7 +7,7 @@ import { getPatientContext } from "@/features/bookings/queries";
 import { isRealDate, todayInClinic } from "@/features/schedules/logic";
 import { ISO_WITH_OFFSET } from "@/features/bookings/time";
 import { BookingWizard, type WizardContext } from "@/components/booking/booking-wizard";
-import { PageIntro } from "@/components/public/section";
+import { NARROW_COLUMN, PageIntro } from "@/components/public/section";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -51,8 +51,8 @@ async function BookingLoader({ searchParams }: { searchParams: PageProps<"/booki
 export default function BookingPage(props: PageProps<"/booking">) {
   return (
     <>
-      <PageIntro title="Booking janji temu" intro="Pilih layanan, dokter, dan jadwal yang tersedia." />
-      <section className="mx-auto max-w-3xl px-4 py-10">
+      <PageIntro narrow title="Booking janji temu" intro="Pilih layanan, dokter, dan jadwal yang tersedia." />
+      <section className={`${NARROW_COLUMN} py-6`}>
         <Suspense fallback={<Skeleton className="h-96" />}>
           <BookingLoader searchParams={props.searchParams} />
         </Suspense>

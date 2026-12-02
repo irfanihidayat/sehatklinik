@@ -12,7 +12,7 @@ export function PatientProfileForm({ defaultName }: { defaultName: string }) {
   return (
     <form action={action} className="space-y-4">
       <FormMessage state={state} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <TextField name="fullName" label="Nama lengkap (sesuai identitas)" state={state} defaultValue={defaultName} required maxLength={120} />
         <TextField name="phone" label="Nomor WhatsApp" type="tel" inputMode="tel" state={state} required hint="Untuk konfirmasi & pengingat. Contoh: 081234567890" />
         <TextField name="dateOfBirth" label="Tanggal lahir (opsional)" type="date" state={state} />

@@ -48,7 +48,7 @@ export function SlotPicker({ doctorId, serviceId, today, days, value, onChange, 
   }, [doctorId, serviceId, date, key]);
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <div>
         <p className="mb-2 text-sm font-medium" id="date-label">Tanggal</p>
         <div role="radiogroup" aria-labelledby="date-label" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
@@ -87,7 +87,7 @@ export function SlotPicker({ doctorId, serviceId, today, days, value, onChange, 
             Tidak ada slot tersedia pada tanggal ini. Silakan pilih tanggal lain.
           </div>
         ) : (
-          <div role="radiogroup" aria-labelledby="slot-label" className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+          <div role="radiogroup" aria-labelledby="slot-label" className="grid grid-cols-3 gap-2 @lg:grid-cols-4 @2xl:grid-cols-6">
             {load.slots.map((s) => (
               <button
                 key={s.start}

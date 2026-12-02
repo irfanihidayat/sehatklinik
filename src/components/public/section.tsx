@@ -23,7 +23,20 @@ export function Section({ title, intro, more, center = false, className, childre
   );
 }
 
-export function PageIntro({ title, intro }: { title: string; intro?: string }) {
+/** Kolom sempit ala aplikasi: penuh di ponsel; 30% lebar layar (360–460 px) di layar besar. */
+export const NARROW_COLUMN = "mx-auto w-full px-4 md:w-[30vw] md:min-w-[360px] md:max-w-[460px]";
+
+export function PageIntro({ title, intro, narrow = false }: { title: string; intro?: string; narrow?: boolean }) {
+  if (narrow) {
+    return (
+      <div className="bg-gradient-to-br from-mint via-[#f2fbf7] to-surface">
+        <div className={`${NARROW_COLUMN} space-y-1 py-6`}>
+          <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+          {intro ? <p className="text-sm text-muted">{intro}</p> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="relative overflow-hidden bg-gradient-to-br from-mint via-[#f2fbf7] to-surface">
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
