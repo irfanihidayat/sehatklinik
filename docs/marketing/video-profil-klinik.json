@@ -1,0 +1,145 @@
+{
+  "$comment": "Naskah video profil klinik SehatinYuk untuk Remotion. Data diambil dari konten klinik (supabase/seed_content.sql). Nama dokter, harga, dan jadwal adalah data contoh di database: cocokkan dengan data asli sebelum render. Nilai null = belum ada di sistem, isi atau hapus scene-nya.",
+  "meta": {
+    "id": "ProfilKlinikSehatinYuk",
+    "title": "SehatinYuk — Klinik Keluarga, Booking Tanpa Antre",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "verticalVariant": { "width": 1080, "height": 1920 },
+    "durationInFrames": 1800,
+    "language": "id-ID"
+  },
+  "brand": {
+    "name": "SehatinYuk",
+    "tagline": "Sehat Hari Ini, Lebih Baik Besok",
+    "fontFamily": "Inter",
+    "colors": {
+      "primary": "#087f5b",
+      "primaryDeep": "#075b46",
+      "mint": "#eaf7f1",
+      "surface": "#ffffff",
+      "text": "#0f172a"
+    },
+    "logo": "public/img/logo.svg",
+    "music": { "src": "public/audio/bgm.mp3", "volume": 0.25 }
+  },
+  "scenes": [
+    {
+      "id": "opening",
+      "from": 0,
+      "durationInFrames": 150,
+      "type": "hero",
+      "background": { "type": "image", "src": "public/img/hero-doctor.webp", "kenBurns": true, "overlay": "linear-gradient(90deg, rgba(7,91,70,.85), rgba(7,91,70,.2))" },
+      "headline": "Berobat Tanpa Antre Panjang",
+      "subheadline": "SehatinYuk — klinik keluarga Anda",
+      "voiceover": "Berobat sekarang bisa lebih mudah. Kenalkan, SehatinYuk, klinik keluarga Anda."
+    },
+    {
+      "id": "about",
+      "from": 150,
+      "durationInFrames": 210,
+      "type": "statement",
+      "eyebrow": "Tentang Kami",
+      "headline": "Klinik pratama untuk kesehatan umum, anak, dan penyakit dalam",
+      "body": "Pilih dokter dan jadwal secara online, datang sesuai waktu, tanpa antre panjang.",
+      "voiceover": "SehatinYuk adalah klinik pratama yang melayani pemeriksaan kesehatan umum, anak, dan penyakit dalam. Pilih dokter dan jadwal secara online, lalu datang sesuai waktu."
+    },
+    {
+      "id": "services",
+      "from": 360,
+      "durationInFrames": 300,
+      "type": "grid",
+      "eyebrow": "Layanan Kami",
+      "headline": "Satu tempat untuk seluruh keluarga",
+      "items": [
+        { "icon": "stethoscope", "title": "Konsultasi Dokter Umum", "caption": "30 menit · Rp150.000" },
+        { "icon": "baby", "title": "Konsultasi Dokter Anak", "caption": "30 menit · Rp250.000" },
+        { "icon": "heart-pulse", "title": "Konsultasi Penyakit Dalam", "caption": "30 menit · Rp300.000" },
+        { "icon": "clipboard-check", "title": "Medical Check-Up Dasar", "caption": "60 menit · Rp350.000" },
+        { "icon": "syringe", "title": "Vaksinasi Dewasa", "caption": "15 menit · Rp100.000*" },
+        { "icon": "bandage", "title": "Perawatan Luka", "caption": "30 menit · Rp175.000" }
+      ],
+      "footnote": "*Belum termasuk vaksin. Harga dapat berubah.",
+      "staggerFrames": 8,
+      "voiceover": "Kami melayani konsultasi dokter umum, dokter anak, dan penyakit dalam, medical check-up, vaksinasi dewasa, hingga perawatan luka."
+    },
+    {
+      "id": "doctors",
+      "from": 660,
+      "durationInFrames": 270,
+      "type": "cards",
+      "eyebrow": "Tim Dokter",
+      "headline": "Dokter umum & spesialis dalam satu tempat",
+      "items": [
+        { "name": "dr. Rina Pratiwi", "role": "Dokter Umum", "schedule": "Senin–Jumat · 08.00–12.00", "photo": "public/img/doctors/rina.webp" },
+        { "name": "dr. Andi Wijaya", "role": "Dokter Umum", "schedule": "Senin–Jumat 15.00–20.00 · Sabtu 08.00–13.00", "photo": "public/img/doctors/andi.webp" },
+        { "name": "dr. Sari Kusuma, Sp.A", "role": "Spesialis Anak", "schedule": "Selasa & Kamis 09.00–13.00 · Sabtu 09.00–12.00", "photo": "public/img/doctors/sari.webp" },
+        { "name": "dr. Budi Santoso, Sp.PD", "role": "Spesialis Penyakit Dalam", "schedule": "Senin, Rabu, Jumat · 16.00–19.00", "photo": "public/img/doctors/budi.webp" }
+      ],
+      "voiceover": "Ditangani dokter umum dan dokter spesialis anak serta penyakit dalam, dengan jadwal praktik pagi hingga malam."
+    },
+    {
+      "id": "how-to-book",
+      "from": 930,
+      "durationInFrames": 330,
+      "type": "steps",
+      "eyebrow": "Cara Booking",
+      "headline": "Booking online 24 jam",
+      "device": { "type": "phone", "video": "public/rec/booking-mobile.mp4" },
+      "steps": [
+        { "n": 1, "title": "Pilih layanan & dokter" },
+        { "n": 2, "title": "Pilih tanggal & jam yang tersedia" },
+        { "n": 3, "title": "Bayar online", "caption": "Virtual account, e-wallet, QRIS, kartu" },
+        { "n": 4, "title": "Terima kode booking via WhatsApp" }
+      ],
+      "voiceover": "Booking bisa dilakukan kapan saja. Pilih layanan dan dokter, tentukan jam yang tersedia, bayar online lewat virtual account, e-wallet, QRIS, atau kartu, dan kode booking langsung dikirim lewat WhatsApp."
+    },
+    {
+      "id": "benefits",
+      "from": 1260,
+      "durationInFrames": 210,
+      "type": "checklist",
+      "eyebrow": "Mengapa SehatinYuk",
+      "items": [
+        "Konfirmasi instan, tanpa antre panjang",
+        "Pengingat jadwal otomatis via WhatsApp",
+        "Biaya transparan, bisa dibayar online",
+        "Ubah jadwal atau batalkan dari halaman Booking Saya"
+      ],
+      "voiceover": "Konfirmasi instan, pengingat otomatis lewat WhatsApp, biaya transparan, dan jadwal bisa diubah sendiri dari halaman Booking Saya."
+    },
+    {
+      "id": "facilities",
+      "from": 1470,
+      "durationInFrames": 150,
+      "type": "icons",
+      "eyebrow": "Fasilitas",
+      "items": [
+        { "icon": "armchair", "label": "Ruang tunggu ber-AC" },
+        { "icon": "baby", "label": "Ruang periksa anak" },
+        { "icon": "car", "label": "Area parkir" },
+        { "icon": "accessibility", "label": "Akses kursi roda" }
+      ],
+      "voiceover": "Ruang tunggu nyaman, ruang periksa anak, area parkir, dan akses kursi roda."
+    },
+    {
+      "id": "closing",
+      "from": 1620,
+      "durationInFrames": 180,
+      "type": "cta",
+      "logo": true,
+      "headline": "Booking Sekarang",
+      "tagline": "Sehat Hari Ini, Lebih Baik Besok",
+      "contacts": {
+        "website": "sehatklinik-theta.vercel.app/booking",
+        "address": "Jl. GBA 2 No.30 Blok C4, Cipagalo, Bojongsoang, Kab. Bandung 40287",
+        "whatsapp": null,
+        "phone": null
+      },
+      "qr": { "value": "https://sehatklinik-theta.vercel.app/booking" },
+      "note": "Mohon datang 15 menit sebelum jadwal dan tunjukkan kode booking.",
+      "voiceover": "Yuk, booking sekarang di SehatinYuk. Sehat hari ini, lebih baik besok."
+    }
+  ]
+}

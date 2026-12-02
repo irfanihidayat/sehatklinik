@@ -15,6 +15,8 @@ export type NavItem = {
 export const siteConfig = {
   name: "SehatinYuk",
   description: "Booking janji temu klinik secara online.",
+  /** Lokasi peta di halaman Kontak (Google Maps embed tanpa API key). */
+  mapAddress: "Jl. GBA 2 No.30 Blok C4, Cipagalo, Bojongsoang, Bandung Regency, West Java 40287",
 };
 
 export const publicNav: NavItem[] = [
