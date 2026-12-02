@@ -28,7 +28,7 @@ export default async function EditDoctorPage({ params }: PageProps<"/admin/docto
         actions={
           <div className="flex flex-wrap items-start gap-3">
             <Badge tone={doctor.is_active ? "success" : "neutral"} className="mt-2">{doctor.is_active ? "Aktif" : "Nonaktif"}</Badge>
-            <Link href={`/admin/schedules/${doctor.id}`} className={buttonVariants({ variant: "secondary" })}>Atur jadwal</Link>
+            <Link prefetch={false} href={`/admin/schedules/${doctor.id}`} className={buttonVariants({ variant: "secondary" })}>Atur jadwal</Link>
             <ActionButton
               action={setDoctorActive}
               fields={{ id: doctor.id, isActive: String(!doctor.is_active) }}

@@ -88,7 +88,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
             </div>
             <div className="flex items-end gap-2">
               <button type="submit" className={buttonVariants()}><Filter className="h-4 w-4" aria-hidden /> Terapkan</button>
-              <Link href="/admin/bookings" className={buttonVariants({ variant: "ghost" })}><RotateCcw className="h-4 w-4" aria-hidden /> Reset</Link>
+              <Link prefetch={false} href="/admin/bookings" className={buttonVariants({ variant: "ghost" })}><RotateCcw className="h-4 w-4" aria-hidden /> Reset</Link>
             </div>
           </form>
         </CardContent>
@@ -110,7 +110,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
             ]}
             rows={rows.map((b) => {
               const status = effectiveStatus(b.status, null, now);
-              const code = <Link href={`/admin/bookings/${b.id}`} className="font-mono font-semibold text-primary hover:underline">{b.booking_code}</Link>;
+              const code = <Link prefetch={false} href={`/admin/bookings/${b.id}`} className="font-mono font-semibold text-primary hover:underline">{b.booking_code}</Link>;
               return {
                 id: b.id,
                 label: b.booking_code,
@@ -139,8 +139,8 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
           <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
             <span className="text-muted">{total} booking · halaman {filters.page} dari {pages}</span>
             <span className="flex gap-2">
-              {filters.page > 1 ? <Link href={pageHref(filters.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
-              {filters.page < pages ? <Link href={pageHref(filters.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
+              {filters.page > 1 ? <Link prefetch={false} href={pageHref(filters.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+              {filters.page < pages ? <Link prefetch={false} href={pageHref(filters.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
             </span>
           </nav>
         </>

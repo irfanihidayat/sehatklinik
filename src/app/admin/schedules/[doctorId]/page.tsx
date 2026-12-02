@@ -31,7 +31,7 @@ export default async function DoctorSchedulePage({ params }: PageProps<"/admin/s
       {!data.doctor.is_active ? <Alert tone="warning">Dokter ini nonaktif; jadwal tidak dipakai untuk booking.</Alert> : null}
       {durations.length === 0 ? (
         <Alert tone="warning">
-          Dokter belum menangani layanan aktif apa pun. <Link href={`/admin/doctors/${doctorId}`} className="font-semibold underline">Atur layanan</Link>.
+          Dokter belum menangani layanan aktif apa pun. <Link prefetch={false} href={`/admin/doctors/${doctorId}`} className="font-semibold underline">Atur layanan</Link>.
         </Alert>
       ) : null}
       <ScheduleEditor doctorId={doctorId} schedules={data.schedules} minServiceDuration={durations.length ? Math.min(...durations) : null} />

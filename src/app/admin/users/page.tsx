@@ -29,7 +29,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
       <CreateStaffForm />
       <nav aria-label="Filter role" className="flex flex-wrap gap-1">
         {FILTERS.map(([v, l]) => (
-          <Link key={l} href={v ? `/admin/users?role=${v}` : "/admin/users"} className={buttonVariants({ size: "sm", variant: (role ?? "") === v ? "secondary" : "ghost" })}>{l}</Link>
+          <Link prefetch={false} key={l} href={v ? `/admin/users?role=${v}` : "/admin/users"} className={buttonVariants({ size: "sm", variant: (role ?? "") === v ? "secondary" : "ghost" })}>{l}</Link>
         ))}
       </nav>
       <DataView
@@ -69,8 +69,8 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
         })}
       />
       <nav aria-label="Halaman" className="flex justify-end gap-2">
-        {page > 1 ? <Link href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page - 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
-        {hasMore ? <Link href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page + 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
+        {page > 1 ? <Link prefetch={false} href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page - 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+        {hasMore ? <Link prefetch={false} href={`/admin/users?${new URLSearchParams({ ...(role ? { role } : {}), hal: String(page + 1) })}`} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
       </nav>
     </div>
   );

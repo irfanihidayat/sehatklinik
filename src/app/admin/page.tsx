@@ -39,17 +39,17 @@ export default async function AdminDashboardPage() {
       <PageHeader
         title="Dashboard"
         description={`${formatClinicDate(s.today)} · semua waktu WIB`}
-        actions={<Link href="/admin/bookings" className={buttonVariants({ variant: "outline" })}>Kelola booking</Link>}
+        actions={<Link prefetch={false} href="/admin/bookings" className={buttonVariants({ variant: "outline" })}>Kelola booking</Link>}
       />
 
       {s.payments_need_attention > 0 ? (
         <Alert tone="danger" title={`${s.payments_need_attention} pembayaran perlu tindakan`}>
-          Pembayaran diterima untuk booking yang sudah ditutup atau datanya tidak sesuai. <Link href="/admin/payments?perhatian=1" className="font-semibold underline">Lihat pembayaran</Link>
+          Pembayaran diterima untuk booking yang sudah ditutup atau datanya tidak sesuai. <Link prefetch={false} href="/admin/payments?perhatian=1" className="font-semibold underline">Lihat pembayaran</Link>
         </Alert>
       ) : null}
       {s.failed_notifications_7d > 0 && role === "ADMIN" ? (
         <Alert tone="warning" title={`${s.failed_notifications_7d} notifikasi WhatsApp gagal (7 hari)`}>
-          <Link href="/admin/whatsapp?status=PERMANENT_FAILURE#log" className="font-semibold underline">Lihat log</Link>
+          <Link prefetch={false} href="/admin/whatsapp?status=PERMANENT_FAILURE#log" className="font-semibold underline">Lihat log</Link>
         </Alert>
       ) : null}
 
@@ -73,7 +73,7 @@ export default async function AdminDashboardPage() {
             <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface">
               {todayRows.map((b) => (
                 <li key={b.id}>
-                  <Link href={`/admin/bookings/${b.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-mint/50">
+                  <Link prefetch={false} href={`/admin/bookings/${b.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-mint/50">
                     <span className="w-14 font-mono font-semibold">{clinicTimeOf(b.appointment_start)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{b.patients?.full_name}</span>
@@ -106,9 +106,9 @@ export default async function AdminDashboardPage() {
             </CardContent>
           </Card>
           <div className="grid gap-2">
-            <Link href="/admin/patients" className={buttonVariants({ variant: "outline" })}>Cari pasien</Link>
-            <Link href="/admin/payments" className={buttonVariants({ variant: "outline" })}>Riwayat pembayaran</Link>
-            {role === "ADMIN" ? <Link href="/admin/rules" className={buttonVariants({ variant: "outline" })}>Atur aturan klinik</Link> : null}
+            <Link prefetch={false} href="/admin/patients" className={buttonVariants({ variant: "outline" })}>Cari pasien</Link>
+            <Link prefetch={false} href="/admin/payments" className={buttonVariants({ variant: "outline" })}>Riwayat pembayaran</Link>
+            {role === "ADMIN" ? <Link prefetch={false} href="/admin/rules" className={buttonVariants({ variant: "outline" })}>Atur aturan klinik</Link> : null}
           </div>
           {s.trend.every((t) => t.count === 0) ? <p className="text-xs text-muted"><AlertTriangle className="mr-1 inline h-3 w-3" aria-hidden />Belum ada booking dalam 14 hari.</p> : null}
         </section>

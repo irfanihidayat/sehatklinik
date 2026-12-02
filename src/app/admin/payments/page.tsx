@@ -63,7 +63,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="perhatian" value="1" defaultChecked={f.attention} className="h-4 w-4 accent-[var(--primary)]" /> Perlu tindakan</label>
               <div className="flex gap-2">
                 <button type="submit" className={buttonVariants({ size: "sm" })}><Filter className="h-4 w-4" aria-hidden /> Terapkan</button>
-                <Link href="/admin/payments" className={buttonVariants({ size: "sm", variant: "ghost" })}><RotateCcw className="h-4 w-4" aria-hidden /> Reset</Link>
+                <Link prefetch={false} href="/admin/payments" className={buttonVariants({ size: "sm", variant: "ghost" })}><RotateCcw className="h-4 w-4" aria-hidden /> Reset</Link>
               </div>
             </div>
           </form>
@@ -85,7 +85,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
             { key: "order", label: "Order ID", className: "font-mono text-xs text-muted" },
           ]}
           rows={rows.map((p) => {
-            const booking = <Link href={`/admin/bookings/${p.bookings.id}`} className="font-mono text-xs font-semibold text-primary hover:underline">{p.bookings.booking_code}</Link>;
+            const booking = <Link prefetch={false} href={`/admin/bookings/${p.bookings.id}`} className="font-mono text-xs font-semibold text-primary hover:underline">{p.bookings.booking_code}</Link>;
             const order = p.gateway === "onsite" ? "—" : p.gateway_order_id;
             return {
               id: p.id,
@@ -118,8 +118,8 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
       <nav aria-label="Halaman" className="flex items-center justify-between text-sm">
         <span className="text-muted">{total} pembayaran · halaman {f.page} dari {pages}</span>
         <span className="flex gap-2">
-          {f.page > 1 ? <Link href={href(f.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
-          {f.page < pages ? <Link href={href(f.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
+          {f.page > 1 ? <Link prefetch={false} href={href(f.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+          {f.page < pages ? <Link prefetch={false} href={href(f.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
         </span>
       </nav>
     </div>

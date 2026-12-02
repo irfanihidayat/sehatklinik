@@ -29,7 +29,7 @@ export default async function EditCmsPage({ params }: PageProps<"/admin/cms/page
             <Badge tone={page.status === "PUBLISHED" ? "success" : "neutral"}>{page.status === "PUBLISHED" ? "Terbit" : "Draf"}</Badge>
             <p className="text-sm text-muted">
               {page.status === "PUBLISHED" ? (
-                <>Tampil di <Link href={publicPath} className="text-primary hover:underline" target="_blank">{publicPath}</Link>. Perubahan yang disimpan langsung tampil.</>
+                <>Tampil di <Link prefetch={false} href={publicPath} className="text-primary hover:underline" target="_blank">{publicPath}</Link>. Perubahan yang disimpan langsung tampil.</>
               ) : (
                 "Belum tampil di website. Simpan konten lalu publikasikan."
               )}

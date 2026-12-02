@@ -54,9 +54,9 @@ export default async function WhatsAppPage({ searchParams }: PageProps<"/admin/w
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Log pengiriman</h2>
           <nav aria-label="Filter status" className="flex flex-wrap gap-1">
-            <Link href={href(1, undefined)} className={buttonVariants({ size: "sm", variant: status ? "ghost" : "secondary" })}>Semua</Link>
+            <Link prefetch={false} href={href(1, undefined)} className={buttonVariants({ size: "sm", variant: status ? "ghost" : "secondary" })}>Semua</Link>
             {(["PERMANENT_FAILURE", "FAILED", "SENT", "SIMULATED", "PENDING"] as const).map((s) => (
-              <Link key={s} href={href(1, s)} className={buttonVariants({ size: "sm", variant: status === s ? "secondary" : "ghost" })}>{STATUS[s][0]}</Link>
+              <Link prefetch={false} key={s} href={href(1, s)} className={buttonVariants({ size: "sm", variant: status === s ? "secondary" : "ghost" })}>{STATUS[s][0]}</Link>
             ))}
           </nav>
         </div>
@@ -84,7 +84,7 @@ export default async function WhatsAppPage({ searchParams }: PageProps<"/admin/w
                 cells: {
                   time: formatDateTime(l.sent_at ?? l.scheduled_for),
                   event,
-                  booking: l.bookings ? <Link href={`/admin/bookings/${l.bookings.id}`} className="font-mono text-xs text-primary hover:underline">{l.bookings.booking_code}</Link> : <span className="text-xs text-muted">—</span>,
+                  booking: l.bookings ? <Link prefetch={false} href={`/admin/bookings/${l.bookings.id}`} className="font-mono text-xs text-primary hover:underline">{l.bookings.booking_code}</Link> : <span className="text-xs text-muted">—</span>,
                   destination: l.destination_masked,
                   status: <><Badge tone={STATUS[l.status][1]}>{STATUS[l.status][0]}</Badge>{l.attempt_count > 1 ? <span className="ml-1 text-xs text-muted">×{l.attempt_count}</span> : null}</>,
                   note: <span title={l.last_error ?? undefined}>{l.last_error ?? ""}</span>,
@@ -111,8 +111,8 @@ export default async function WhatsAppPage({ searchParams }: PageProps<"/admin/w
         <nav aria-label="Halaman log" className="flex items-center justify-between text-sm">
           <span className="text-muted">{logs.total} log · halaman {page} dari {pages}</span>
           <span className="flex gap-2">
-            {page > 1 ? <Link href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
-            {page < pages ? <Link href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
+            {page > 1 ? <Link prefetch={false} href={href(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden /> Sebelumnya</Link> : null}
+            {page < pages ? <Link prefetch={false} href={href(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Berikutnya <ChevronRight className="h-4 w-4" aria-hidden /></Link> : null}
           </span>
         </nav>
       </section>

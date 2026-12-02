@@ -15,9 +15,9 @@ export default async function AdminDoctorsPage() {
   const doctors = await listDoctors();
   return (
     <div className="space-y-6">
-      <PageHeader title="Dokter" description="Dokter nonaktif tidak tampil di website dan tidak dapat dibooking." actions={<Link href="/admin/doctors/new" className={buttonVariants()}><Plus className="h-4 w-4" aria-hidden /> Tambah dokter</Link>} />
+      <PageHeader title="Dokter" description="Dokter nonaktif tidak tampil di website dan tidak dapat dibooking." actions={<Link prefetch={false} href="/admin/doctors/new" className={buttonVariants()}><Plus className="h-4 w-4" aria-hidden /> Tambah dokter</Link>} />
       {doctors.length === 0 ? (
-        <EmptyState icon={UserRound} title="Belum ada dokter" action={<Link href="/admin/doctors/new" className={buttonVariants()}><Plus className="h-4 w-4" aria-hidden /> Tambah dokter</Link>} />
+        <EmptyState icon={UserRound} title="Belum ada dokter" action={<Link prefetch={false} href="/admin/doctors/new" className={buttonVariants()}><Plus className="h-4 w-4" aria-hidden /> Tambah dokter</Link>} />
       ) : (
         <DataView
           storageKey="admin-doctors"
@@ -38,10 +38,10 @@ export default async function AdminDoctorsPage() {
               name: d.full_name,
               specialty: d.specialty,
               services: d.serviceCount === 0 ? <Badge tone="warning">Belum ada</Badge> : d.serviceCount,
-              schedule: d.scheduleCount === 0 ? <Badge tone="warning">Belum ada</Badge> : <Link href={`/admin/schedules/${d.id}`} className="text-primary hover:underline">{d.scheduleCount} blok</Link>,
+              schedule: d.scheduleCount === 0 ? <Badge tone="warning">Belum ada</Badge> : <Link prefetch={false} href={`/admin/schedules/${d.id}`} className="text-primary hover:underline">{d.scheduleCount} blok</Link>,
               account: d.profile_id ? <Badge tone="info">Terhubung</Badge> : <span className="text-muted">—</span>,
               status: <Badge tone={d.is_active ? "success" : "neutral"}>{d.is_active ? "Aktif" : "Nonaktif"}</Badge>,
-              action: <Link href={`/admin/doctors/${d.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><Pencil className="h-3.5 w-3.5" aria-hidden /> Ubah</Link>,
+              action: <Link prefetch={false} href={`/admin/doctors/${d.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><Pencil className="h-3.5 w-3.5" aria-hidden /> Ubah</Link>,
             },
             csv: { Nama: d.full_name, Spesialisasi: d.specialty ?? "", Layanan: String(d.serviceCount), "Blok jadwal": String(d.scheduleCount), Akun: d.profile_id ? "Terhubung" : "-", Status: d.is_active ? "Aktif" : "Nonaktif" },
           }))}

@@ -20,7 +20,7 @@ export default async function CmsPagesPage() {
       <PageHeader
         title="Halaman"
         description="Halaman sistem tidak dapat dihapus; halaman lain tampil di /halaman/<slug>."
-        actions={<Link href="/admin/cms/pages/new" className={buttonVariants()}><FilePlus2 className="h-4 w-4" aria-hidden /> Halaman baru</Link>}
+        actions={<Link prefetch={false} href="/admin/cms/pages/new" className={buttonVariants()}><FilePlus2 className="h-4 w-4" aria-hidden /> Halaman baru</Link>}
       />
       <DataView
         storageKey="admin-cms-pages"
@@ -43,7 +43,7 @@ export default async function CmsPagesPage() {
               path,
               status: <Badge tone={p.status === "PUBLISHED" ? "success" : "neutral"}>{p.status === "PUBLISHED" ? "Terbit" : "Draf"}</Badge>,
               updated: formatDateTime(p.updated_at),
-              action: <Link href={`/admin/cms/pages/${p.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><Pencil className="h-3.5 w-3.5" aria-hidden /> Ubah</Link>,
+              action: <Link prefetch={false} href={`/admin/cms/pages/${p.id}`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><Pencil className="h-3.5 w-3.5" aria-hidden /> Ubah</Link>,
             },
             csv: { Judul: p.title, Alamat: path, Sistem: p.is_system ? "Ya" : "Tidak", Status: p.status === "PUBLISHED" ? "Terbit" : "Draf", Diperbarui: formatDateTime(p.updated_at) },
           };

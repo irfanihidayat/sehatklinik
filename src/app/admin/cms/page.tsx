@@ -19,7 +19,7 @@ export default function CmsHomePage() {
       <PageHeader title="Website CMS" description="Kelola konten website publik. Perubahan tampil setelah disimpan/dipublikasikan." />
       <div className="grid gap-4 sm:grid-cols-2">
         {sections.map(({ href, icon: Icon, title, text }) => (
-          <Link key={href} href={href} className="group rounded-[var(--radius-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link prefetch={false} key={href} href={href} className="group rounded-[var(--radius-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Card className="h-full transition-shadow group-hover:shadow-md">
               <CardContent className="flex gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mint text-primary">

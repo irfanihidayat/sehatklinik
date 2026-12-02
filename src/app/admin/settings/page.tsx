@@ -78,7 +78,7 @@ export default async function SettingsPage() {
           ["/admin/whatsapp", "WhatsApp", "Template, aturan notifikasi, log."],
           ["/admin/users", "Pengguna & role", "Akun staf, role, status."],
         ].map(([href, title, text]) => (
-          <Link key={href} href={href} className="rounded-[var(--radius-card)] border border-border bg-surface p-4 hover:bg-mint/40">
+          <Link prefetch={false} key={href} href={href} className="rounded-[var(--radius-card)] border border-border bg-surface p-4 hover:bg-mint/40">
             <p className="font-semibold">{title}</p><p className="text-sm text-muted">{text}</p>
           </Link>
         ))}

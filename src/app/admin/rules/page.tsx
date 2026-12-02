@@ -26,7 +26,7 @@ export default async function RulesPage({ searchParams }: PageProps<"/admin/rule
       <PageHeader title="Aturan" description="Perubahan divalidasi di server, tercatat di audit log, dan berlaku tanpa deployment." />
       <nav aria-label="Kelompok aturan" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
         {TABS.map(([k, label]) => (
-          <Link key={k} href={`/admin/rules?tab=${k}`} aria-current={tab === k ? "page" : undefined}
+          <Link prefetch={false} key={k} href={`/admin/rules?tab=${k}`} aria-current={tab === k ? "page" : undefined}
             className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium", tab === k ? "bg-mint text-primary-deep" : "text-muted hover:bg-mint/60")}>
             {label}
           </Link>
@@ -38,13 +38,13 @@ export default async function RulesPage({ searchParams }: PageProps<"/admin/rule
       {tab === "notifikasi" ? (
         <Alert tone="info" title="Aturan notifikasi">
           Aktif/nonaktif per event dan waktu pengingat diatur bersama templatenya di{" "}
-          <Link href="/admin/whatsapp" className="font-semibold underline">halaman WhatsApp</Link>.
+          <Link prefetch={false} href="/admin/whatsapp" className="font-semibold underline">halaman WhatsApp</Link>.
         </Alert>
       ) : null}
       {tab === "operasional" ? (
         <Alert tone="info" title="Operasional klinik">
-          Jam operasional & kontak diatur di <Link href="/admin/cms/klinik" className="font-semibold underline">Info klinik</Link>;
-          hari libur klinik dan jadwal dokter di <Link href="/admin/schedules" className="font-semibold underline">Jadwal dokter</Link>.
+          Jam operasional & kontak diatur di <Link prefetch={false} href="/admin/cms/klinik" className="font-semibold underline">Info klinik</Link>;
+          hari libur klinik dan jadwal dokter di <Link prefetch={false} href="/admin/schedules" className="font-semibold underline">Jadwal dokter</Link>.
           Kapasitas tetap 1 pasien per dokter per waktu (dijaga oleh database).
         </Alert>
       ) : null}

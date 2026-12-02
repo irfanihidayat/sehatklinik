@@ -24,7 +24,7 @@ export default async function SchedulesPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {doctors.map((d) => (
-            <Link key={d.id} href={`/admin/schedules/${d.id}`} className="group rounded-[var(--radius-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link prefetch={false} key={d.id} href={`/admin/schedules/${d.id}`} className="group rounded-[var(--radius-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <Card className="h-full transition-shadow group-hover:shadow-md">
                 <CardContent className="space-y-2">
                   <p className="font-semibold group-hover:text-primary">{d.full_name}</p>
