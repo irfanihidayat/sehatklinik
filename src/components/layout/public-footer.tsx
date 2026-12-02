@@ -21,7 +21,7 @@ export async function PublicFooter() {
           <Logo tone="light" />
           <p className="text-sm text-white/75">Sehat Hari Ini, Lebih Baik Besok</p>
         </div>
-        <nav aria-label="Navigasi footer">
+        <nav aria-label="Navigasi footer" className="hidden md:block">
           <p className="mb-3 text-sm font-semibold">Navigasi</p>
           <ul className="space-y-2 text-sm text-white/75">
             <li><Link href="/" className="hover:text-white">Beranda</Link></li>
