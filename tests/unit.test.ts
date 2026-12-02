@@ -72,7 +72,7 @@ describe("settings", () => {
     assert.equal(heroSchema.safeParse({ title: "x", subtitle: "", imagePath: "hero/a.png", imageAlt: "Ruang tunggu" }).success, true);
   });
   test("readSetting jatuh ke default bila data rusak", () => {
-    assert.equal(readSetting("clinic.profile", { name: 123 }).name, "SehatKlinik");
+    assert.equal(readSetting("clinic.profile", { name: 123 }).name, "SehatinYuk");
   });
 });
 

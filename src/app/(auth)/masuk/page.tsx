@@ -11,7 +11,7 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Masuk"
-      description="Masuk ke akun SehatKlinik Anda."
+      description="Masuk ke akun SehatinYuk Anda."
       footer={{ text: "Belum punya akun?", href: "/daftar", label: "Daftar sebagai pasien" }}
     >
       <Suspense fallback={<Skeleton className="h-64" />}>

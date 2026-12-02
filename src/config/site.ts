@@ -13,7 +13,7 @@ export type NavItem = {
 };
 
 export const siteConfig = {
-  name: "SehatKlinik",
+  name: "SehatinYuk",
   description: "Booking janji temu klinik secara online.",
 };
 

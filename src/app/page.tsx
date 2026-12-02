@@ -29,7 +29,7 @@ export default async function HomePage() {
   const FALLBACK_HERO = "/images/hero-doctor.webp";
   const desktopHero = mediaUrl(hero.imagePath) ?? FALLBACK_HERO;
   const mobileHero = mediaUrl(hero.mobileImagePath) ?? mediaUrl(hero.imagePath) ?? FALLBACK_HERO;
-  const heroAlt = hero.imageAlt || "Dokter SehatKlinik";
+  const heroAlt = hero.imageAlt || "Dokter SehatinYuk";
   const bookableDoctorIds = new Set(catalog.flatMap((s) => s.doctors.map((d) => d.id)));
 
   return (
@@ -40,10 +40,10 @@ export default async function HomePage() {
         <Image src={mobileHero} alt={heroAlt} fill priority sizes="100vw" className="object-cover object-top md:hidden" />
         <Image src={desktopHero} alt={heroAlt} fill priority sizes="100vw" className="hidden object-cover object-[center_18%] md:block" />
         {/* Lapisan gradasi agar teks tetap terbaca di atas foto */}
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#f1faf6] from-15% via-[#f1faf6]/70 via-45% to-transparent to-75% md:from-0% md:via-40% md:to-65%" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#f1faf6] from-35% via-[#f1faf6]/80 via-50% to-transparent to-70% md:bg-gradient-to-r md:from-[#f1faf6] md:from-0% md:via-[#f1faf6]/70 md:via-40% md:to-transparent md:to-65%" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface/90 to-transparent" />
         <div className="relative mx-auto max-w-6xl px-4">
-          <div className="relative z-10 max-w-[62%] space-y-5 pb-28 pt-12 sm:max-w-md md:max-w-xl md:pb-40 md:pt-24">
+          <div className="relative z-10 space-y-5 pb-28 pt-[82vw] sm:max-w-md md:max-w-xl md:pb-40 md:pt-24">
             <h1 className="text-[1.75rem] font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               {hero.title}
               {hero.titleHighlight ? <span className="block text-primary">{hero.titleHighlight}</span> : null}
@@ -124,7 +124,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pb-12 md:pb-16">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#cdeedd] via-[#e3f6ec] to-[#c4ead6]">
           <div className="relative z-10 max-w-[58%] space-y-3 p-6 md:max-w-md md:p-10">
-            <h2 className="text-xl font-bold leading-tight tracking-tight md:text-3xl">Sehat Lebih Mudah Bersama SehatKlinik</h2>
+            <h2 className="text-xl font-bold leading-tight tracking-tight md:text-3xl">Sehat Lebih Mudah Bersama SehatinYuk</h2>
             <p className="hidden text-sm text-foreground/75 sm:block md:text-base">Booking online, bayar mudah, dapat notifikasi langsung ke WhatsApp Anda.</p>
             <BookingCta size="md" className="pt-1" />
           </div>

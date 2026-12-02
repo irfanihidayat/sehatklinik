@@ -18,7 +18,7 @@ export const SAMPLE_VALUES: TemplateValues = {
   booking_time: "09.30",
   payment_amount: "Rp 150.000",
   payment_status: "Lunas",
-  clinic_name: "SehatKlinik",
+  clinic_name: "SehatinYuk",
   clinic_address: "Jl. Contoh No. 1",
 };
 

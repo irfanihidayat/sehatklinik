@@ -1,4 +1,4 @@
--- SehatKlinik — seed DEVELOPMENT/DEMO. Idempotent (aman dijalankan ulang).
+-- SehatinYuk — seed DEVELOPMENT/DEMO. Idempotent (aman dijalankan ulang).
 -- Data bertanda [DEMO] bukan data klinik nyata; hapus/ganti sebelum go-live.
 
 -- Aturan default (docs/BOOKING_PAYMENT_RULES.md §1)

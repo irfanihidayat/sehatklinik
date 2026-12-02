@@ -56,10 +56,10 @@ export type Highlights = z.infer<typeof highlightsSchema>;
 export type Seo = z.infer<typeof seoSchema>;
 
 export const DEFAULT_SETTINGS: { [K in SettingKey]: z.infer<(typeof SETTINGS)[K]> } = {
-  "clinic.profile": { name: "SehatKlinik", address: "", phone: "", whatsapp: "", email: "", hours: "" },
+  "clinic.profile": { name: "SehatinYuk", address: "", phone: "", whatsapp: "", email: "", hours: "" },
   "home.hero": { title: "Booking janji temu klinik, lebih mudah.", titleHighlight: "", subtitle: "", imagePath: null, mobileImagePath: null, imageAlt: "" },
   "home.highlights": { items: [] },
-  "seo.default": { title: "SehatKlinik", description: "Booking janji temu klinik secara online." },
+  "seo.default": { title: "SehatinYuk", description: "Booking janji temu klinik secara online." },
 };
 
 /** Parse nilai dari DB; jatuh ke default bila data tidak valid (tidak pernah melempar ke halaman publik). */

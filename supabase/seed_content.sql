@@ -1,4 +1,4 @@
--- SehatKlinik — seed KONTEN CONTOH untuk halaman publik: layanan, dokter, tentang, FAQ, kontak.
+-- SehatinYuk — seed KONTEN CONTOH untuk halaman publik: layanan, dokter, tentang, FAQ, kontak.
 -- Idempotent (aman dijalankan ulang; tidak menimpa data yang sudah diubah admin).
 --
 -- PENTING: semua nama dokter, alamat, nomor telepon, dan email di bawah ini FIKTIF.
@@ -98,9 +98,9 @@ where not exists (
 -- ---------------------------------------------------------------------------
 update public.site_pages
 set status = 'PUBLISHED',
-    meta_title = 'Tentang SehatKlinik',
+    meta_title = 'Tentang SehatinYuk',
     meta_description = 'Klinik pratama dengan dokter umum dan spesialis, booking janji temu online, dan pelayanan yang ramah.',
-    content_json = jsonb_build_object('version', 1, 'source', $src$SehatKlinik adalah klinik pratama yang melayani pemeriksaan kesehatan umum, anak, dan penyakit dalam. Kami ingin berobat terasa lebih mudah: pilih dokter dan jadwal secara online, datang sesuai waktu, tanpa antre panjang.
+    content_json = jsonb_build_object('version', 1, 'source', $src$SehatinYuk adalah klinik pratama yang melayani pemeriksaan kesehatan umum, anak, dan penyakit dalam. Kami ingin berobat terasa lebih mudah: pilih dokter dan jadwal secara online, datang sesuai waktu, tanpa antre panjang.
 
 ## Visi
 Menjadi klinik keluarga pilihan yang mudah diakses, terpercaya, dan mengutamakan kenyamanan pasien.
@@ -154,11 +154,11 @@ where not exists (select 1 from public.faqs x where x.question = f.q);
 -- ---------------------------------------------------------------------------
 update public.site_settings
 set value_json = jsonb_build_object(
-      'name',     coalesce(nullif(value_json->>'name', ''), 'SehatKlinik'),
+      'name',     coalesce(nullif(value_json->>'name', ''), 'SehatinYuk'),
       'address',  coalesce(nullif(value_json->>'address', ''), 'Jl. Contoh Sehat No. 10, Kecamatan Contoh, Jakarta Selatan 12345'),
       'phone',    coalesce(nullif(value_json->>'phone', ''), '0800-0000-0000'),
       'whatsapp', coalesce(nullif(value_json->>'whatsapp', ''), '0800-0000-0001'),
-      'email',    coalesce(nullif(value_json->>'email', ''), 'halo@sehatklinik.example'),
+      'email',    coalesce(nullif(value_json->>'email', ''), 'halo@sehatinyuk.example'),
       'hours',    coalesce(nullif(value_json->>'hours', ''), 'Senin–Jumat 08.00–20.00 WIB, Sabtu 08.00–13.00 WIB, Minggu & libur nasional tutup')
     ),
     updated_at = now()
