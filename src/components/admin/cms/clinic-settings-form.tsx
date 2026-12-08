@@ -31,6 +31,15 @@ export function ClinicSettingsForm({ clinic, seo }: { clinic: ClinicProfile; seo
           <TextAreaField name="seoDescription" label="Deskripsi situs" state={state} defaultValue={seo.description} maxLength={170} />
         </CardContent>
       </Card>
+      <Card>
+        <CardContent className="grid gap-4">
+          <p className="font-semibold">Versi English <span className="font-normal text-muted">(opsional — kosong = website /en menampilkan teks Bahasa Indonesia)</span></p>
+          <TextAreaField name="addressEn" label="Address (English)" state={state} defaultValue={clinic.addressEn} maxLength={300} />
+          <TextAreaField name="hoursEn" label="Opening hours (English)" state={state} defaultValue={clinic.hoursEn} maxLength={500} hint="Example: Mon–Fri 08:00–20:00 WIB" />
+          <TextField name="seoTitleEn" label="Site title (English)" state={state} defaultValue={seo.titleEn} maxLength={70} />
+          <TextAreaField name="seoDescriptionEn" label="Site description (English)" state={state} defaultValue={seo.descriptionEn} maxLength={170} />
+        </CardContent>
+      </Card>
       <div className="flex justify-end"><SubmitButton>Simpan</SubmitButton></div>
     </form>
   );

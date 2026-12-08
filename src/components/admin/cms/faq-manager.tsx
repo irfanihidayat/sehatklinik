@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
 
-type Faq = { id: string; question: string; answer: string; sort_order: number; is_published: boolean };
+type Faq = { id: string; question: string; answer: string; question_en?: string | null; answer_en?: string | null; sort_order: number; is_published: boolean };
 
 function FaqForm({ faq, onDone }: { faq?: Faq; onDone?: () => void }) {
   const [state, action] = useActionState(async (prev: typeof initialFormState, fd: FormData) => {
@@ -25,6 +25,13 @@ function FaqForm({ faq, onDone }: { faq?: Faq; onDone?: () => void }) {
       {faq ? <input type="hidden" name="id" value={faq.id} /> : null}
       <TextField id={`q-${p}`} name="question" label="Pertanyaan" state={state} defaultValue={faq?.question} required maxLength={300} />
       <TextAreaField id={`a-${p}`} name="answer" label="Jawaban" state={state} defaultValue={faq?.answer} required maxLength={4000} />
+      <details className="rounded-xl border border-border p-3" open={Boolean(faq?.question_en)}>
+        <summary className="cursor-pointer text-sm font-semibold">Versi English <span className="font-normal text-muted">(opsional)</span></summary>
+        <div className="mt-3 space-y-3">
+          <TextField id={`qe-${p}`} name="questionEn" label="Question (English)" state={state} defaultValue={faq?.question_en ?? ""} maxLength={300} />
+          <TextAreaField id={`ae-${p}`} name="answerEn" label="Answer (English)" state={state} defaultValue={faq?.answer_en ?? ""} maxLength={4000} />
+        </div>
+      </details>
       <div className="flex flex-wrap items-end gap-4">
         <TextField id={`o-${p}`} name="sortOrder" label="Urutan" type="number" min={0} max={9999} state={state} defaultValue={String(faq?.sort_order ?? 0)} className="w-28" />
         <label className="flex h-10 items-center gap-2 text-sm font-medium">
@@ -95,7 +102,7 @@ export function FaqManager({ faqs }: { faqs: Faq[] }) {
         </CardContent>
       </Card>
       <div className="space-y-3">
-        {faqs.map((f) => <FaqItem key={`${f.id}-${f.question}-${f.answer}-${f.sort_order}-${f.is_published}`} faq={f} />)}
+        {faqs.map((f) => <FaqItem key={`${f.id}-${f.question}-${f.answer}-${f.question_en}-${f.answer_en}-${f.sort_order}-${f.is_published}`} faq={f} />)}
       </div>
     </div>
   );

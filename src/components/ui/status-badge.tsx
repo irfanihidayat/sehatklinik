@@ -1,31 +1,24 @@
+"use client";
+
 import { Badge, type BadgeProps } from "./badge";
+import { useI18n } from "@/i18n/client";
 
 type Tone = NonNullable<BadgeProps["tone"]>;
 
-/** Label & warna status sesuai PRD §7 dan §8. */
-const BOOKING: Record<string, [string, Tone]> = {
-  PENDING_PAYMENT: ["Menunggu Pembayaran", "warning"],
-  CONFIRMED: ["Terkonfirmasi", "success"],
-  CHECKED_IN: ["Check-in", "info"],
-  IN_PROGRESS: ["Berlangsung", "info"],
-  COMPLETED: ["Selesai", "success"],
-  CANCELLED: ["Dibatalkan", "danger"],
-  NO_SHOW: ["Tidak Hadir", "neutral"],
-  EXPIRED: ["Kedaluwarsa", "neutral"],
+/** Warna status sesuai PRD §7 dan §8; label dari kamus bahasa. */
+const BOOKING_TONE: Record<string, Tone> = {
+  PENDING_PAYMENT: "warning", CONFIRMED: "success", CHECKED_IN: "info", IN_PROGRESS: "info",
+  COMPLETED: "success", CANCELLED: "danger", NO_SHOW: "neutral", EXPIRED: "neutral",
 };
 
-const PAYMENT: Record<string, [string, Tone]> = {
-  UNPAID: ["Belum Dibayar", "neutral"],
-  PENDING: ["Pending", "warning"],
-  PAID: ["Lunas", "success"],
-  FAILED: ["Gagal", "danger"],
-  EXPIRED: ["Kedaluwarsa", "neutral"],
-  CANCELLED: ["Dibatalkan", "danger"],
-  REFUNDED: ["Dikembalikan", "info"],
-  PARTIALLY_REFUNDED: ["Dikembalikan Sebagian", "info"],
+const PAYMENT_TONE: Record<string, Tone> = {
+  UNPAID: "neutral", PENDING: "warning", PAID: "success", FAILED: "danger", EXPIRED: "neutral",
+  CANCELLED: "danger", REFUNDED: "info", PARTIALLY_REFUNDED: "info",
 };
 
 export function StatusBadge({ kind, status }: { kind: "booking" | "payment"; status: string }) {
-  const [label, tone] = (kind === "booking" ? BOOKING : PAYMENT)[status] ?? [status, "neutral"];
+  const { t } = useI18n();
+  const label = t.status[kind][status] ?? status;
+  const tone = (kind === "booking" ? BOOKING_TONE : PAYMENT_TONE)[status] ?? "neutral";
   return <Badge tone={tone}>{label}</Badge>;
 }

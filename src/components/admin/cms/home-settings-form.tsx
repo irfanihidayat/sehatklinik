@@ -84,6 +84,22 @@ export function HomeSettingsForm({ hero, highlights, heroImageUrl, heroMobileIma
           ))}
         </CardContent>
       </Card>
+
+      <Card>
+        <CardContent className="grid gap-4">
+          <p className="font-semibold">Versi English <span className="font-normal text-muted">(opsional — kosong = website /en menampilkan teks Bahasa Indonesia)</span></p>
+          <TextField name="titleEn" label="Main title (English)" state={state} defaultValue={hero.titleEn} maxLength={120} />
+          <TextField name="titleHighlightEn" label="Second line (English)" state={state} defaultValue={hero.titleHighlightEn} maxLength={120} />
+          <TextAreaField name="subtitleEn" label="Subtitle (English)" state={state} defaultValue={hero.subtitleEn} maxLength={300} />
+          <TextField name="imageAltEn" label="Image alt text (English)" state={state} defaultValue={hero.imageAltEn} maxLength={200} />
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="grid gap-3 md:grid-cols-[1fr_2fr]">
+              <TextField name={`hl${i}TitleEn`} label={`Highlight ${i + 1} title (English)`} state={state} defaultValue={highlights.items[i]?.titleEn} maxLength={80} />
+              <TextField name={`hl${i}TextEn`} label={`Highlight ${i + 1} text (English)`} state={state} defaultValue={highlights.items[i]?.textEn} maxLength={240} />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
       <div className="flex justify-end"><SubmitButton>Simpan</SubmitButton></div>
     </form>
   );

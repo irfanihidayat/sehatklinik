@@ -16,11 +16,12 @@ import { ActionButton } from "@/components/forms/confirm-action";
 import { recordOnsitePayment } from "@/features/payments/actions";
 import { midtransConfig, snapJsUrl } from "@/server/integrations/payment/midtrans";
 import { formatDateTime, formatRupiah } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 
 /** Detail booking untuk semua role. Data dibatasi RLS; tombol dibatasi aturan + role (dan divalidasi ulang di SQL). */
 export async function BookingDetailView({ id, returnedFromPayment = false }: { id: string; returnedFromPayment?: boolean }) {
   await connection();
-  const [profile, booking, rules] = await Promise.all([getSessionProfile(), getBookingDetail(id), getBookingRules()]);
+  const [profile, booking, rules, { t }] = await Promise.all([getSessionProfile(), getBookingDetail(id), getBookingRules(), getI18n()]);
   if (!profile || !booking) notFound();
 
   let isAssignedDoctor = false;
@@ -59,7 +60,7 @@ export async function BookingDetailView({ id, returnedFromPayment = false }: { i
       bookingId={booking.id}
       snapJsUrl={snapJsUrl(mt.isProduction)}
       clientKey={mt.clientKey}
-      label={latest.status === "PENDING" ? "Lanjutkan pembayaran" : "Bayar sekarang"}
+      label={latest.status === "PENDING" ? t.detail.continuePay : t.detail.payNow}
     />
   ) : null;
 
@@ -88,7 +89,7 @@ export async function BookingDetailView({ id, returnedFromPayment = false }: { i
         transitions={actions.transitions}
         today={today}
         maxAdvanceDays={rules.maxAdvanceDays}
-        cancelNote={paid ? "Pembayaran sudah diterima. Refund mengikuti kebijakan klinik dan diproses terpisah." : undefined}
+        cancelNote={paid ? t.detail.refundNote : undefined}
       />
       <PaymentSummary booking={booking} status={actions.status} showGatewayRef={staff}>
         {onlinePending || returnedFromPayment ? <PaymentSync bookingId={booking.id} poll={returnedFromPayment} /> : null}

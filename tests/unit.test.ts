@@ -339,6 +339,10 @@ describe("template WhatsApp", () => {
 // Aturan klinik (Fase 8)
 // ---------------------------------------------------------------------------
 import { bookingRulesSchema, cancellationRulesSchema, changedKeys, paymentRulesSchema } from "../src/features/rules/schemas.ts";
+import { localizePath, splitLocale } from "../src/i18n/config.ts";
+import { tr } from "../src/i18n/content.ts";
+import { id } from "../src/i18n/dictionaries/id.ts";
+import { en } from "../src/i18n/dictionaries/en.ts";
 
 describe("validasi aturan klinik", () => {
   const booking = { booking_enabled: "on", min_advance_minutes: "120", max_advance_days: "30", default_slot_interval_minutes: "30", pending_payment_expiry_minutes: "30" };
@@ -388,5 +392,39 @@ describe("CSV ekspor", () => {
 
   test("BOM UTF-8 dan CRLF", () => {
     assert.equal(buildCsv(["Nama", "Kota"], [["Budi", "Jakarta, DKI"]]), '\uFEFFNama,Kota\r\nBudi,"Jakarta, DKI"\r\n');
+  });
+});
+
+describe("i18n: routing bahasa", () => {
+  test("localizePath menambah prefix /en dan tidak mengubah Bahasa Indonesia", () => {
+    assert.equal(localizePath("en", "/layanan"), "/en/layanan");
+    assert.equal(localizePath("en", "/"), "/en");
+    assert.equal(localizePath("en", "/booking?layanan=a#x"), "/en/booking?layanan=a#x");
+    assert.equal(localizePath("id", "/layanan"), "/layanan");
+    assert.equal(localizePath("id", "/en/layanan"), "/layanan");
+    assert.equal(localizePath("en", "/en/layanan"), "/en/layanan"); // idempoten
+  });
+  test("panel staf, route handler, dan URL eksternal tidak diberi prefix", () => {
+    assert.equal(localizePath("en", "/admin/bookings"), "/admin/bookings");
+    assert.equal(localizePath("en", "/auth/google?next=/x"), "/auth/google?next=/x");
+    assert.equal(localizePath("en", "https://wa.me/62"), "https://wa.me/62");
+    assert.equal(localizePath("en", "//evil.com"), "//evil.com");
+  });
+  test("splitLocale memisahkan prefix bahasa (termasuk rewrite internal /id)", () => {
+    assert.deepEqual(splitLocale("/en/dokter/1"), { locale: "en", path: "/dokter/1" });
+    assert.deepEqual(splitLocale("/en"), { locale: "en", path: "/" });
+    assert.deepEqual(splitLocale("/id/faq"), { locale: "id", path: "/faq" });
+    assert.deepEqual(splitLocale("/entah"), { locale: "id", path: "/entah" });
+  });
+  test("tr memakai kolom _en bila terisi, selain itu teks Indonesia", () => {
+    const row = { name: "Konsultasi", name_en: "Consultation", description: "Deskripsi", description_en: "  " };
+    assert.equal(tr("en", row, "name"), "Consultation");
+    assert.equal(tr("en", row, "description"), "Deskripsi");
+    assert.equal(tr("id", row, "name"), "Konsultasi");
+  });
+  test("kamus English memiliki semua kunci kamus Indonesia", () => {
+    const keys = (o: object, p = ""): string[] =>
+      Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
+    assert.deepEqual(keys(en).sort(), keys(id).sort());
   });
 });

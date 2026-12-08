@@ -25,6 +25,7 @@ export type Database = {
           entity_type: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_profile_id?: string | null
@@ -65,6 +66,7 @@ export type Database = {
           reason: string | null
           to_status: Database["public"]["Enums"]["booking_status"]
         }
+        ComputedFields: never
         Insert: {
           actor_profile_id?: string | null
           booking_id: string
@@ -118,6 +120,7 @@ export type Database = {
           status: Database["public"]["Enums"]["booking_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_end: string
           appointment_start: string
@@ -189,21 +192,22 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value_json: Json
+          value_json: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
           updated_at?: string
           updated_by?: string | null
-          value_json: Json
+          value_json: NonNullable<Json>
         }
         Update: {
           description?: string | null
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value_json?: Json
+          value_json?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -221,6 +225,7 @@ export type Database = {
           license_number: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           doctor_id: string
           license_number?: string | null
@@ -255,6 +260,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week: number
@@ -296,6 +302,7 @@ export type Database = {
           doctor_id: string
           service_id: string
         }
+        ComputedFields: never
         Insert: {
           doctor_id: string
           service_id: string
@@ -324,6 +331,7 @@ export type Database = {
       doctors: {
         Row: {
           bio: string | null
+          bio_en: string | null
           created_at: string
           full_name: string
           id: string
@@ -331,10 +339,13 @@ export type Database = {
           photo_path: string | null
           profile_id: string | null
           specialty: string
+          specialty_en: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
+          bio_en?: string | null
           created_at?: string
           full_name: string
           id?: string
@@ -342,10 +353,12 @@ export type Database = {
           photo_path?: string | null
           profile_id?: string | null
           specialty: string
+          specialty_en?: string | null
           updated_at?: string
         }
         Update: {
           bio?: string | null
+          bio_en?: string | null
           created_at?: string
           full_name?: string
           id?: string
@@ -353,6 +366,7 @@ export type Database = {
           photo_path?: string | null
           profile_id?: string | null
           specialty?: string
+          specialty_en?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -368,28 +382,35 @@ export type Database = {
       faqs: {
         Row: {
           answer: string
+          answer_en: string | null
           created_at: string
           id: string
           is_published: boolean
           question: string
+          question_en: string | null
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
+          answer_en?: string | null
           created_at?: string
           id?: string
           is_published?: boolean
           question: string
+          question_en?: string | null
           sort_order?: number
           updated_at?: string
         }
         Update: {
           answer?: string
+          answer_en?: string | null
           created_at?: string
           id?: string
           is_published?: boolean
           question?: string
+          question_en?: string | null
           sort_order?: number
           updated_at?: string
         }
@@ -405,6 +426,7 @@ export type Database = {
           status: Database["public"]["Enums"]["job_status"]
           summary: Json | null
         }
+        ComputedFields: never
         Insert: {
           error?: string | null
           finished_at?: string | null
@@ -447,6 +469,7 @@ export type Database = {
           template_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           booking_id?: string | null
@@ -516,6 +539,7 @@ export type Database = {
           template_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_key: string
@@ -555,6 +579,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel?: string
@@ -590,6 +615,7 @@ export type Database = {
           profile_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_of_birth?: string | null
@@ -629,18 +655,19 @@ export type Database = {
           created_at: string
           event_type: string
           id: string
-          payload_redacted: Json
+          payload_redacted: NonNullable<Json>
           payment_id: string | null
           processed_at: string | null
           processing_result: string | null
           provider_event_id: string | null
           signature_valid: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
           id?: string
-          payload_redacted?: Json
+          payload_redacted?: NonNullable<Json>
           payment_id?: string | null
           processed_at?: string | null
           processing_result?: string | null
@@ -651,7 +678,7 @@ export type Database = {
           created_at?: string
           event_type?: string
           id?: string
-          payload_redacted?: Json
+          payload_redacted?: NonNullable<Json>
           payment_id?: string | null
           processed_at?: string | null
           processing_result?: string | null
@@ -689,6 +716,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payment_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           booking_id: string
@@ -749,6 +777,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
@@ -775,6 +804,7 @@ export type Database = {
           key_hash: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           hits?: number
           key_hash: string
@@ -799,6 +829,7 @@ export type Database = {
           reason: string | null
           start_time: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -842,22 +873,27 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          description_en: string | null
           duration_minutes: number
           id: string
           is_active: boolean
           name: string
+          name_en: string | null
           price: number
           slug: string
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
+          description_en?: string | null
           duration_minutes: number
           id?: string
           is_active?: boolean
           name: string
+          name_en?: string | null
           price: number
           slug: string
           sort_order?: number
@@ -866,10 +902,12 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          description_en?: string | null
           duration_minutes?: number
           id?: string
           is_active?: boolean
           name?: string
+          name_en?: string | null
           price?: number
           slug?: string
           sort_order?: number
@@ -879,42 +917,55 @@ export type Database = {
       }
       site_pages: {
         Row: {
-          content_json: Json
+          content_json: NonNullable<Json>
+          content_json_en: Json | null
           created_at: string
           id: string
           is_system: boolean
           meta_description: string | null
+          meta_description_en: string | null
           meta_title: string | null
+          meta_title_en: string | null
           published_at: string | null
           slug: string
           status: Database["public"]["Enums"]["page_status"]
           title: string
+          title_en: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          content_json?: Json
+          content_json?: NonNullable<Json>
+          content_json_en?: Json | null
           created_at?: string
           id?: string
           is_system?: boolean
           meta_description?: string | null
+          meta_description_en?: string | null
           meta_title?: string | null
+          meta_title_en?: string | null
           published_at?: string | null
           slug: string
           status?: Database["public"]["Enums"]["page_status"]
           title: string
+          title_en?: string | null
           updated_at?: string
         }
         Update: {
-          content_json?: Json
+          content_json?: NonNullable<Json>
+          content_json_en?: Json | null
           created_at?: string
           id?: string
           is_system?: boolean
           meta_description?: string | null
+          meta_description_en?: string | null
           meta_title?: string | null
+          meta_title_en?: string | null
           published_at?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["page_status"]
           title?: string
+          title_en?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -925,21 +976,22 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value_json: Json
+          value_json: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           is_public?: boolean
           key: string
           updated_at?: string
           updated_by?: string | null
-          value_json: Json
+          value_json: NonNullable<Json>
         }
         Update: {
           is_public?: boolean
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value_json?: Json
+          value_json?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1021,8 +1073,11 @@ export type Database = {
           booking_id: string
         }[]
       }
-      dashboard_summary: { Args: never; Returns: Json }
-      expire_overdue_bookings: { Args: never; Returns: number }
+      dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      expire_overdue_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       finish_job_run: {
         Args: { p_error: string; p_id: string; p_ok: boolean; p_summary: Json }
         Returns: undefined
@@ -1050,8 +1105,8 @@ export type Database = {
           payment_id: string
         }[]
       }
-      prune_job_runs: { Args: never; Returns: number }
-      prune_rate_limits: { Args: never; Returns: number }
+      prune_job_runs: { Args: Record<PropertyKey, never>; Returns: number }
+      prune_rate_limits: { Args: Record<PropertyKey, never>; Returns: number }
       rate_limit_hit: {
         Args: { p_key_hash: string; p_limit: number; p_window_seconds: number }
         Returns: boolean

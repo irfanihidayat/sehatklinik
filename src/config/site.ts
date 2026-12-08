@@ -2,6 +2,8 @@ import type { AppRole } from "@/lib/auth/roles";
 
 export type NavItem = {
   title: string;
+  /** Judul versi English (website publik & portal pasien). */
+  titleEn?: string;
   href: string;
   /** false = modul belum diimplementasikan; ditampilkan nonaktif, bukan link palsu. */
   available: boolean;
@@ -19,17 +21,20 @@ export const siteConfig = {
   mapAddress: "Jl. GBA 2 No.30 Blok C4, Cipagalo, Bojongsoang, Bandung Regency, West Java 40287",
 };
 
+/** Beranda untuk menu publik. */
+export const homeNavItem: NavItem = { title: "Beranda", titleEn: "Home", href: "/", available: true };
+
 export const publicNav: NavItem[] = [
-  { title: "Layanan", href: "/layanan", available: true },
-  { title: "Dokter", href: "/dokter", available: true },
-  { title: "Tentang", href: "/tentang", available: true },
+  { title: "Layanan", titleEn: "Services", href: "/layanan", available: true },
+  { title: "Dokter", titleEn: "Doctors", href: "/dokter", available: true },
+  { title: "Tentang", titleEn: "About", href: "/tentang", available: true },
   { title: "FAQ", href: "/faq", available: true },
-  { title: "Kontak", href: "/kontak", available: true },
+  { title: "Kontak", titleEn: "Contact", href: "/kontak", available: true },
 ];
 
 export const legalNav: NavItem[] = [
-  { title: "Syarat & Ketentuan", href: "/syarat-ketentuan", available: true },
-  { title: "Kebijakan Privasi", href: "/kebijakan-privasi", available: true },
+  { title: "Syarat & Ketentuan", titleEn: "Terms & Conditions", href: "/syarat-ketentuan", available: true },
+  { title: "Kebijakan Privasi", titleEn: "Privacy Policy", href: "/kebijakan-privasi", available: true },
 ];
 
 const ADMIN_ONLY: AppRole[] = ["ADMIN"];
@@ -56,7 +61,7 @@ export const doctorNav: NavItem[] = [
 ];
 
 export const patientNav: NavItem[] = [
-  { title: "Beranda", href: "/patient", available: true },
-  { title: "Booking Saya", href: "/patient/bookings", available: true },
-  { title: "Profil", href: "/patient/profile", available: false },
+  { title: "Beranda", titleEn: "Home", href: "/patient", available: true },
+  { title: "Booking Saya", titleEn: "My Bookings", href: "/patient/bookings", available: true },
+  { title: "Profil", titleEn: "Profile", href: "/patient/profile", available: false },
 ];

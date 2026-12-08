@@ -1,6 +1,9 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import Link from "@/components/i18n/link";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { getI18n } from "@/i18n/server";
 import { ArrowRight } from "lucide-react";
-import { publicNav, type NavItem } from "@/config/site";
+import { homeNavItem, publicNav, type NavItem } from "@/config/site";
 import { buttonVariants } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
@@ -8,16 +11,17 @@ import { PublicMobileNav } from "./public-mobile-nav";
 
 /** Menu utama desktop (FAQ tetap tersedia di menu mobile & footer). */
 const HEADER_NAV: NavItem[] = [
-  { title: "Beranda", href: "/", available: true },
+  homeNavItem,
   ...publicNav.filter((i) => i.href !== "/faq"),
 ];
 
-export function PublicHeader() {
+export async function PublicHeader() {
+  const { t } = await getI18n();
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-surface/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:h-20">
         <Logo />
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label={t.common.mainNav} className="hidden items-center gap-1 lg:flex">
           {HEADER_NAV.map((item) => (
             <NavLink
               key={item.href}
@@ -29,11 +33,12 @@ export function PublicHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Suspense fallback={null}><LanguageSwitcher /></Suspense>
           <Link href="/masuk" className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden rounded-full sm:inline-flex" })}>
-            Masuk
+            {t.common.login}
           </Link>
           <Link href="/booking" className={buttonVariants({ size: "md", className: "hidden rounded-full px-5 shadow-sm lg:inline-flex" })}>
-            Booking Sekarang <ArrowRight className="h-4 w-4" aria-hidden />
+            {t.common.bookNow} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
           <PublicMobileNav />
         </div>

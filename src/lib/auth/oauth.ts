@@ -1,9 +1,13 @@
 import { safeNextPath } from "@/lib/auth/roles";
+import { localizePath, splitLocale } from "@/i18n/config";
 
 /** Tujuan sah setelah login Google (pasien saja): portal pasien atau alur booking. */
 export function oauthNextPath(raw: unknown): string {
   const v = safeNextPath(raw);
-  return v && /^\/(patient(\/|$|\?)|booking(\?|$))/.test(v) ? v : "/patient";
+  if (!v) return "/patient";
+  const { locale, path } = splitLocale(v.split("?")[0]);
+  const logical = path + v.slice(v.split("?")[0].length);
+  return /^\/(patient(\/|$|\?)|booking(\?|$))/.test(logical) ? localizePath(locale, logical) : localizePath(locale, "/patient");
 }
 
 /**

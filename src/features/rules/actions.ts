@@ -35,7 +35,7 @@ export async function saveRules(_prev: FormState, fd: FormData): Promise<FormSta
   if (changed.length === 0) return { status: "success", message: "Tidak ada perubahan." };
 
   const { error } = await supabase.from("clinic_rules").upsert(
-    changed.map((key) => ({ key, value_json: after[key] as Json, updated_by: actor.id })),
+    changed.map((key) => ({ key, value_json: after[key] as NonNullable<Json>, updated_by: actor.id })),
   );
   if (error) return { status: "error", message: "Gagal menyimpan aturan." };
 

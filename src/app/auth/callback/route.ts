@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { oauthNextPath } from "@/lib/auth/oauth";
+import { loginPath } from "@/i18n/route-locale";
 
 /**
  * Callback OAuth Google. Akun baru otomatis menjadi PASIEN (trigger handle_new_user;
@@ -10,7 +11,7 @@ import { oauthNextPath } from "@/lib/auth/oauth";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const next = oauthNextPath(request.nextUrl.searchParams.get("next"));
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/masuk?error=${reason}`, request.url));
+  const fail = (reason: string) => NextResponse.redirect(new URL(`${loginPath(request)}?error=${reason}`, request.url));
   if (!code) return fail("oauth");
 
   const supabase = await createClient();

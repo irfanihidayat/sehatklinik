@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { syncBookingPayment } from "@/features/payments/actions";
+import { useI18n } from "@/i18n/client";
 
 /**
  * Setelah kembali dari Midtrans: minta server memeriksa status ke Get Status API.
@@ -10,6 +11,7 @@ import { syncBookingPayment } from "@/features/payments/actions";
  */
 export function PaymentSync({ bookingId, poll }: { bookingId: string; poll: boolean }) {
   const [checking, setChecking] = useState(true);
+  const { t } = useI18n();
   const attempts = useRef(0);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function PaymentSync({ bookingId, poll }: { bookingId: string; poll: bool
 
   return checking ? (
     <p role="status" className="flex items-center gap-2 text-sm text-muted">
-      <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memeriksa status pembayaran ke Midtrans…
+      <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {t.pay.checking}
     </p>
   ) : null;
 }

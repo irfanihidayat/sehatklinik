@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ChevronRight } from "lucide-react";
 import { effectiveStatus, type Status } from "@/features/bookings/permissions";
 import { formatAppointment } from "@/features/bookings/time";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getI18n } from "@/i18n/server";
 
 type Row = {
   id: string;
@@ -16,7 +17,8 @@ type Row = {
 };
 
 /** Daftar booking berbentuk kartu (mobile-friendly). */
-export function BookingList({ rows, hrefBase, now }: { rows: Row[]; hrefBase: string; now: Date }) {
+export async function BookingList({ rows, hrefBase, now }: { rows: Row[]; hrefBase: string; now: Date }) {
+  const { locale } = await getI18n();
   return (
     <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface">
       {rows.map((b) => (
@@ -27,7 +29,7 @@ export function BookingList({ rows, hrefBase, now }: { rows: Row[]; hrefBase: st
                 <span className="font-semibold">{b.services?.name}</span>
                 <StatusBadge kind="booking" status={effectiveStatus(b.status, b.expires_at, now)} />
               </div>
-              <p className="text-sm text-muted">{formatAppointment(b.appointment_start)}{b.person ? ` · ${b.person}` : ""}</p>
+              <p className="text-sm text-muted">{formatAppointment(b.appointment_start, locale)}{b.person ? ` · ${b.person}` : ""}</p>
               <p className="font-mono text-xs text-muted">{b.booking_code}</p>
             </div>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />

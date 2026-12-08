@@ -48,6 +48,10 @@ export async function savePage(_prev: FormState, fd: FormData): Promise<FormStat
     source: str(fd, "source"),
     metaTitle: str(fd, "metaTitle"),
     metaDescription: str(fd, "metaDescription"),
+    titleEn: str(fd, "titleEn"),
+    sourceEn: str(fd, "sourceEn"),
+    metaTitleEn: str(fd, "metaTitleEn"),
+    metaDescriptionEn: str(fd, "metaDescriptionEn"),
   };
   const supabase = await createClient();
 
@@ -69,6 +73,10 @@ export async function savePage(_prev: FormState, fd: FormData): Promise<FormStat
     content_json: { version: 1, source: v.source } satisfies Json,
     meta_title: v.metaTitle || null,
     meta_description: v.metaDescription || null,
+    title_en: v.titleEn || null,
+    content_json_en: v.sourceEn.trim() ? ({ version: 1, source: v.sourceEn } satisfies Json) : null,
+    meta_title_en: v.metaTitleEn || null,
+    meta_description_en: v.metaDescriptionEn || null,
   };
 
   const result = id
@@ -152,7 +160,7 @@ export async function deletePage(_prev: FormState, fd: FormData): Promise<FormSt
 export async function saveFaq(_prev: FormState, fd: FormData): Promise<FormState> {
   const actor = await requireRole(["ADMIN"]);
   const id = str(fd, "id");
-  const values = { question: str(fd, "question"), answer: str(fd, "answer"), sortOrder: str(fd, "sortOrder") };
+  const values = { question: str(fd, "question"), answer: str(fd, "answer"), questionEn: str(fd, "questionEn"), answerEn: str(fd, "answerEn"), sortOrder: str(fd, "sortOrder") };
   const parsed = faqSchema.safeParse({ ...values, isPublished: fd.get("isPublished") === "on" });
   if (!parsed.success) return invalid(parsed.error, values);
   if (id && !uuidSchema.safeParse(id).success) return failed("FAQ tidak ditemukan.");
@@ -160,6 +168,8 @@ export async function saveFaq(_prev: FormState, fd: FormData): Promise<FormState
   const row = {
     question: parsed.data.question,
     answer: parsed.data.answer,
+    question_en: parsed.data.questionEn || null,
+    answer_en: parsed.data.answerEn || null,
     sort_order: parsed.data.sortOrder,
     is_published: parsed.data.isPublished,
   };
@@ -200,7 +210,7 @@ async function upsertSettings(actorId: string, entries: Partial<Record<SettingKe
   const keys = Object.keys(entries) as SettingKey[];
   const { data: before } = await supabase.from("site_settings").select("key, value_json").in("key", keys);
   const { error } = await supabase.from("site_settings").upsert(
-    keys.map((key) => ({ key, value_json: entries[key] as Json, is_public: true, updated_by: actorId })),
+    keys.map((key) => ({ key, value_json: entries[key] as NonNullable<Json>, is_public: true, updated_by: actorId })),
   );
   if (error) return false;
   await writeAudit({ actorId, action: "cms.settings.update", entityType: "site_settings", entityId: keys.join(","), before, after: entries });
@@ -217,16 +227,18 @@ export async function saveClinicSettings(_prev: FormState, fd: FormData): Promis
     whatsapp: str(fd, "whatsapp"),
     email: str(fd, "email"),
     hours: str(fd, "hours"),
+    addressEn: str(fd, "addressEn"),
+    hoursEn: str(fd, "hoursEn"),
   };
-  const seoValues = { title: str(fd, "seoTitle"), description: str(fd, "seoDescription") };
-  const values = { ...clinicValues, seoTitle: seoValues.title, seoDescription: seoValues.description };
+  const seoValues = { title: str(fd, "seoTitle"), description: str(fd, "seoDescription"), titleEn: str(fd, "seoTitleEn"), descriptionEn: str(fd, "seoDescriptionEn") };
+  const values = { ...clinicValues, seoTitle: seoValues.title, seoDescription: seoValues.description, seoTitleEn: seoValues.titleEn, seoDescriptionEn: seoValues.descriptionEn };
 
   const clinic = clinicProfileSchema.safeParse(clinicValues);
   if (!clinic.success) return invalid(clinic.error, values);
   const seo = seoSchema.safeParse(seoValues);
   if (!seo.success) {
     const fe = z.flattenError(seo.error).fieldErrors;
-    return { status: "error", message: "Periksa kembali isian Anda.", values, fieldErrors: { seoTitle: fe.title, seoDescription: fe.description } };
+    return { status: "error", message: "Periksa kembali isian Anda.", values, fieldErrors: { seoTitle: fe.title, seoDescription: fe.description, seoTitleEn: fe.titleEn, seoDescriptionEn: fe.descriptionEn } };
   }
   if (!(await upsertSettings(actor.id, { "clinic.profile": clinic.data, "seo.default": seo.data }))) return failed();
   return { status: "success", message: "Informasi klinik disimpan." };
@@ -240,10 +252,15 @@ export async function saveHomeSettings(_prev: FormState, fd: FormData): Promise<
   const currentPath = currentHero?.imagePath ?? null;
   const currentMobilePath = currentHero?.mobileImagePath ?? null;
 
-  const values: Record<string, string> = { title: str(fd, "title"), titleHighlight: str(fd, "titleHighlight"), subtitle: str(fd, "subtitle"), imageAlt: str(fd, "imageAlt") };
+  const values: Record<string, string> = {
+    title: str(fd, "title"), titleHighlight: str(fd, "titleHighlight"), subtitle: str(fd, "subtitle"), imageAlt: str(fd, "imageAlt"),
+    titleEn: str(fd, "titleEn"), titleHighlightEn: str(fd, "titleHighlightEn"), subtitleEn: str(fd, "subtitleEn"), imageAltEn: str(fd, "imageAltEn"),
+  };
   for (let i = 0; i < 6; i++) {
     values[`hl${i}Title`] = str(fd, `hl${i}Title`);
     values[`hl${i}Text`] = str(fd, `hl${i}Text`);
+    values[`hl${i}TitleEn`] = str(fd, `hl${i}TitleEn`);
+    values[`hl${i}TextEn`] = str(fd, `hl${i}TextEn`);
   }
   let imagePath = fd.get("removeImage") === "on" ? null : currentPath;
   let mobileImagePath = fd.get("removeMobileImage") === "on" ? null : currentMobilePath;
@@ -266,7 +283,10 @@ export async function saveHomeSettings(_prev: FormState, fd: FormData): Promise<
   }
 
   const hero = heroSchema.safeParse({ ...values, imagePath, mobileImagePath });
-  const items = Array.from({ length: 6 }, (_, i) => ({ title: str(fd, `hl${i}Title`).trim(), text: str(fd, `hl${i}Text`).trim() }))
+  const items = Array.from({ length: 6 }, (_, i) => ({
+    title: str(fd, `hl${i}Title`).trim(), text: str(fd, `hl${i}Text`).trim(),
+    titleEn: str(fd, `hl${i}TitleEn`).trim(), textEn: str(fd, `hl${i}TextEn`).trim(),
+  }))
     .filter((h) => h.title || h.text);
   const highlights = highlightsSchema.safeParse({ items });
 

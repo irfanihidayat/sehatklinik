@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Check, Clock } from "lucide-react";
 import { createBooking } from "@/features/bookings/actions";
 import { initialFormState } from "@/features/auth/form-state";
@@ -17,6 +17,7 @@ import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PatientProfileForm } from "./patient-profile-form";
 import { SlotPicker } from "./slot-picker";
+import { useI18n } from "@/i18n/client";
 
 type Doctor = { id: string; full_name: string; specialty: string; photo_path: string | null };
 type Service = { id: string; name: string; slug: string; description: string | null; duration_minutes: number; price: number; doctors: Doctor[] };
@@ -35,13 +36,6 @@ export type WizardContext =
   | { kind: "not-patient" }
   | { kind: "patient"; profileName: string; patient: { full_name: string; phone: string; patient_code: string } | null };
 
-const STEPS = ["Layanan", "Dokter", "Jadwal", "Data pasien", "Tinjau"] as const;
-
-const OPTION_LABEL: Record<PaymentOption, string> = {
-  FULL: "Bayar penuh online",
-  DEPOSIT: "Bayar DP online",
-  ONSITE: "Bayar di klinik",
-};
 
 export function BookingWizard({ services, rules, today, context, initial }: {
   services: Service[];
@@ -65,6 +59,8 @@ export function BookingWizard({ services, rules, today, context, initial }: {
   const options = allowedPaymentOptions(rules.paymentMode, rules.allowPayAtClinic);
   const [option, setOption] = useState<PaymentOption>(options[0]);
   const [state, action] = useActionState(createBooking, initialFormState);
+  const { locale, t } = useI18n();
+  const STEPS = t.booking.steps;
 
   const canNext = [Boolean(service), Boolean(doctor), Boolean(start), context.kind === "patient" && Boolean(context.patient)][step] ?? false;
   const resumeUrl = `/booking?${new URLSearchParams({
@@ -75,7 +71,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
   return (
     <div className="space-y-6">
-      <ol className="grid grid-cols-5 gap-1" aria-label="Langkah booking">
+      <ol className="grid grid-cols-5 gap-1" aria-label={t.booking.stepsLabel}>
         {STEPS.map((label, i) => (
           <li key={label} aria-current={i === step ? "step" : undefined} className="flex flex-col items-center gap-1 text-center">
             <span className={cn(
@@ -93,8 +89,8 @@ export function BookingWizard({ services, rules, today, context, initial }: {
         <CardContent className="space-y-4">
           {step === 0 ? (
             <fieldset className="space-y-3">
-              <legend className="mb-2 text-lg font-semibold">Pilih layanan</legend>
-              {services.length === 0 ? <p className="text-sm text-muted">Belum ada layanan yang dapat dibooking.</p> : null}
+              <legend className="mb-2 text-lg font-semibold">{t.booking.chooseService}</legend>
+              {services.length === 0 ? <p className="text-sm text-muted">{t.booking.noServices}</p> : null}
               {services.map((s) => (
                 <label key={s.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 has-[:checked]:border-primary has-[:checked]:bg-mint">
                   <input type="radio" name="service" className="mt-1 h-4 w-4 accent-[var(--primary)]" checked={serviceId === s.id}
@@ -108,7 +104,7 @@ export function BookingWizard({ services, rules, today, context, initial }: {
                     <span className="block font-semibold">{s.name}</span>
                     {s.description ? <span className="text-sm text-muted line-clamp-2">{s.description}</span> : null}
                     <span className="mt-1 flex gap-4 text-sm">
-                      <span className="flex items-center gap-1 text-muted"><Clock className="h-4 w-4" aria-hidden />{s.duration_minutes} menit</span>
+                      <span className="flex items-center gap-1 text-muted"><Clock className="h-4 w-4" aria-hidden />{t.common.minutes(s.duration_minutes)}</span>
                       <span className="font-semibold text-primary-deep">{formatRupiah(s.price)}</span>
                     </span>
                   </span>
@@ -119,12 +115,12 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
           {step === 1 && service ? (
             <fieldset className="space-y-3">
-              <legend className="mb-2 text-lg font-semibold">Pilih dokter</legend>
+              <legend className="mb-2 text-lg font-semibold">{t.booking.chooseDoctor}</legend>
               {service.doctors.map((d) => (
                 <label key={d.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 has-[:checked]:border-primary has-[:checked]:bg-mint">
                   <input type="radio" name="doctor" className="h-4 w-4 accent-[var(--primary)]" checked={doctorId === d.id}
                     onChange={() => { setDoctorId(d.id); setStart(null); }} />
-                  <DoctorAvatar name={d.full_name} photoPath={d.photo_path} className="h-12 w-12 shrink-0" sizes="48px" />
+                  <DoctorAvatar name={d.full_name} alt={t.common.photoOf(d.full_name)} photoPath={d.photo_path} className="h-12 w-12 shrink-0" sizes="48px" />
                   <span>
                     <span className="block font-semibold">{d.full_name}</span>
                     <span className="block text-sm text-muted">{d.specialty}</span>
@@ -136,8 +132,8 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
           {step === 2 && service && doctor ? (
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold">Pilih tanggal & jam</h2>
-              <p className="text-sm text-muted">Semua waktu dalam WIB (Asia/Jakarta). Durasi layanan {service.duration_minutes} menit.</p>
+              <h2 className="text-lg font-semibold">{t.booking.chooseDateTime}</h2>
+              <p className="text-sm text-muted">{t.booking.timezoneNote(service.duration_minutes)}</p>
               <SlotPicker
                 doctorId={doctor.id}
                 serviceId={service.id}
@@ -152,26 +148,26 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
           {step === 3 ? (
             <div className="space-y-4">
-              <h2 className="text-lg font-semibold">Data pasien</h2>
+              <h2 className="text-lg font-semibold">{t.booking.patientData}</h2>
               {context.kind === "anonymous" ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-muted">Masuk atau daftar akun pasien untuk melanjutkan. Pilihan Anda akan dipertahankan.</p>
+                  <p className="text-sm text-muted">{t.booking.loginToContinue}</p>
                   <div className="flex flex-col gap-2">
-                    <Link href={`/masuk?next=${encodeURIComponent(resumeUrl)}`} className={buttonVariants()}>Masuk</Link>
-                    <Link href={`/daftar?next=${encodeURIComponent(resumeUrl)}`} className={buttonVariants({ variant: "outline" })}>Daftar akun pasien</Link>
+                    <Link href={`/masuk?next=${encodeURIComponent(resumeUrl)}`} className={buttonVariants()}>{t.common.login}</Link>
+                    <Link href={`/daftar?next=${encodeURIComponent(resumeUrl)}`} className={buttonVariants({ variant: "outline" })}>{t.booking.registerPatient}</Link>
                   </div>
                 </div>
               ) : context.kind === "not-patient" ? (
-                <Alert tone="warning">Akun staf tidak dapat membuat booking melalui halaman ini.</Alert>
+                <Alert tone="warning">{t.booking.staffCannotBook}</Alert>
               ) : context.patient ? (
                 <dl className="grid gap-3 rounded-xl bg-mint/60 p-4 text-sm">
-                  <div><dt className="text-muted">Nama</dt><dd className="font-semibold">{context.patient.full_name}</dd></div>
+                  <div><dt className="text-muted">{t.booking.name}</dt><dd className="font-semibold">{context.patient.full_name}</dd></div>
                   <div><dt className="text-muted">WhatsApp</dt><dd className="font-semibold">{context.patient.phone}</dd></div>
-                  <div><dt className="text-muted">No. pasien</dt><dd className="font-semibold">{context.patient.patient_code}</dd></div>
+                  <div><dt className="text-muted">{t.booking.patientNo}</dt><dd className="font-semibold">{context.patient.patient_code}</dd></div>
                 </dl>
               ) : (
                 <>
-                  <p className="text-sm text-muted">Lengkapi data minimum pasien sekali saja.</p>
+                  <p className="text-sm text-muted">{t.booking.completeOnce}</p>
                   <PatientProfileForm defaultName={context.profileName} />
                 </>
               )}
@@ -180,14 +176,14 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
           {step === 4 && service && doctor && start ? (
             <form action={action} className="space-y-5">
-              <h2 className="text-lg font-semibold">Tinjau booking</h2>
+              <h2 className="text-lg font-semibold">{t.booking.review}</h2>
               <FormMessage state={state} />
               <dl className="divide-y divide-border rounded-xl border border-border text-sm">
                 {[
-                  ["Layanan", `${service.name} (${service.duration_minutes} menit)`],
-                  ["Dokter", doctor.full_name],
-                  ["Waktu", formatAppointment(start)],
-                  ["Tarif", formatRupiah(service.price)],
+                  [t.booking.service, `${service.name} (${t.common.minutes(service.duration_minutes)})`],
+                  [t.booking.doctor, doctor.full_name],
+                  [t.booking.time, formatAppointment(start, locale)],
+                  [t.booking.price, formatRupiah(service.price)],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 p-3"><dt className="text-muted">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
                 ))}
@@ -199,38 +195,35 @@ export function BookingWizard({ services, rules, today, context, initial }: {
 
               {service.price > 0 ? (
                 <fieldset className="space-y-2">
-                  <legend className="mb-1 text-sm font-medium">Pembayaran</legend>
+                  <legend className="mb-1 text-sm font-medium">{t.booking.payment}</legend>
                   {options.map((o) => (
                     <label key={o} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-mint">
                       <span className="flex items-center gap-2">
                         <input type="radio" name="paymentOption" value={o} checked={option === o} onChange={() => setOption(o)} className="h-4 w-4 accent-[var(--primary)]" />
-                        {OPTION_LABEL[o]}
+                        {t.booking.options[o]}
                       </span>
                       <span className="font-semibold">{formatRupiah(previewAmount(o, service.price, rules))}</span>
                     </label>
                   ))}
                   {option !== "ONSITE" ? (
-                    <p className="text-xs text-muted">
-                      Booking menunggu pembayaran dan otomatis kedaluwarsa bila tidak dibayar dalam {rules.pendingExpiryMinutes} menit.
-                      Nominal akhir dihitung oleh sistem saat booking dibuat.
-                    </p>
+                    <p className="text-xs text-muted">{t.booking.expiryNote(rules.pendingExpiryMinutes)}</p>
                   ) : null}
                 </fieldset>
               ) : (
                 <input type="hidden" name="paymentOption" value="ONSITE" />
               )}
 
-              <TextAreaField name="notes" label="Catatan untuk klinik (opsional)" state={state} maxLength={500}
-                hint="Catatan operasional singkat. Jangan menuliskan riwayat atau keluhan medis rinci." />
-              <SubmitButton className="w-full" pendingText="Membuat booking…">Konfirmasi booking</SubmitButton>
+              <TextAreaField name="notes" label={t.booking.notes} state={state} maxLength={500}
+                hint={t.booking.notesHint} />
+              <SubmitButton className="w-full" pendingText={t.booking.creating}>{t.booking.confirm}</SubmitButton>
             </form>
           ) : null}
         </CardContent>
       </Card>
 
       <div className="flex justify-between gap-3">
-        <Button variant="outline" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>Kembali</Button>
-        {step < 4 ? <Button onClick={() => setStep((s) => s + 1)} disabled={!canNext}>Lanjut</Button> : null}
+        <Button variant="outline" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>{t.common.back}</Button>
+        {step < 4 ? <Button onClick={() => setStep((s) => s + 1)} disabled={!canNext}>{t.common.next}</Button> : null}
       </div>
     </div>
   );

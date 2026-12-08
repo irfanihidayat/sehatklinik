@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { homeForRole, type AppRole } from "./roles";
+import { localizePath } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/request";
 
 export type SessionProfile = {
   id: string;
@@ -42,8 +44,12 @@ export const getSessionProfile = cache(async (): Promise<SessionProfile | null> 
 /** Wajib login dengan salah satu role; dipakai di layout/page/server action terproteksi. */
 export async function requireRole(roles: readonly AppRole[], nextPath?: string): Promise<SessionProfile> {
   const profile = await getSessionProfile();
-  if (!profile) redirect(nextPath ? `/masuk?next=${encodeURIComponent(nextPath)}` : "/masuk");
-  // Role tidak sesuai: arahkan ke area miliknya sendiri (tidak membocorkan isi halaman).
-  if (!roles.includes(profile.role)) redirect(homeForRole(profile.role));
+  if (!profile || !roles.includes(profile.role)) {
+    const locale = await getRequestLocale();
+    const login = localizePath(locale, "/masuk");
+    if (!profile) redirect(nextPath ? `${login}?next=${encodeURIComponent(localizePath(locale, nextPath))}` : login);
+    // Role tidak sesuai: arahkan ke area miliknya sendiri (tidak membocorkan isi halaman).
+    redirect(localizePath(locale, homeForRole(profile.role)));
+  }
   return profile;
 }

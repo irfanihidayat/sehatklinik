@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { ServerText } from "@/components/i18n/server-text";
 
 const field =
   "w-full rounded-xl border border-border bg-surface px-3 text-sm placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger";
@@ -46,7 +47,7 @@ export function FormField({
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-danger">{error}</p>
+        <p id={`${id}-error`} role="alert" className="text-xs text-danger"><ServerText>{error}</ServerText></p>
       ) : hint ? (
         <p id={`${id}-hint`} className="text-xs text-muted">{hint}</p>
       ) : null}

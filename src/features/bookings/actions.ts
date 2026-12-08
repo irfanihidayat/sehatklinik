@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { localizePath } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/request";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { getSessionProfile, requireRole } from "@/lib/auth/session";
@@ -60,7 +62,7 @@ export async function createBooking(_prev: FormState, fd: FormData): Promise<For
   }
   // Notifikasi sudah diantrekan oleh trigger di transaksi yang sama; kirim setelah respons.
   kickOutbox();
-  redirect(`/patient/bookings/${data[0].booking_id}?baru=1`);
+  redirect(localizePath(await getRequestLocale(), `/patient/bookings/${data[0].booking_id}?baru=1`));
 }
 
 /** Pasien tanpa record pasien (mis. daftar tanpa telepon) melengkapi data minimum. */

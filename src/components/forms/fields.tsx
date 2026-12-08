@@ -1,6 +1,7 @@
 import { FormField, Input, Select, Textarea } from "@/components/ui/form";
 import { Alert } from "@/components/ui/alert";
 import type { FormState } from "@/features/auth/form-state";
+import { ServerText } from "@/components/i18n/server-text";
 
 type Common = { name: string; id?: string; label: string; state: FormState; hint?: string; defaultValue?: string };
 
@@ -44,7 +45,7 @@ export function TextAreaField({ name, id = name, label, state, hint, defaultValu
 /** Pesan hasil aksi (sukses/gagal) di atas form. */
 export function FormMessage({ state }: { state: FormState }) {
   if (!state.message || state.status === "idle") return null;
-  return <Alert tone={state.status === "success" ? "success" : "danger"}>{state.message}</Alert>;
+  return <Alert tone={state.status === "success" ? "success" : "danger"}><ServerText>{state.message}</ServerText></Alert>;
 }
 
 export function SelectField({ name, id = name, label, state, hint, defaultValue, children, ...props }: Common & Omit<React.ComponentProps<"select">, "name" | "defaultValue">) {

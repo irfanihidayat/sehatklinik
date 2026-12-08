@@ -29,14 +29,14 @@ export async function getPage(id: string) {
   const supabase = await adminClient();
   const { data, error } = await supabase.from("site_pages").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ? { ...data, content: toPageContent(data.content_json) } : null;
+  return data ? { ...data, content: toPageContent(data.content_json), contentEn: toPageContent(data.content_json_en) } : null;
 }
 
 export async function listFaqs() {
   const supabase = await adminClient();
   const { data, error } = await supabase
     .from("faqs")
-    .select("id, question, answer, sort_order, is_published")
+    .select("id, question, answer, question_en, answer_en, sort_order, is_published")
     .order("sort_order")
     .order("created_at");
   if (error) throw new Error(error.message);

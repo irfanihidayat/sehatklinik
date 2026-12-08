@@ -15,6 +15,8 @@ type Doctor = {
   full_name: string;
   specialty: string;
   bio: string | null;
+  specialty_en?: string | null;
+  bio_en?: string | null;
   photo_path: string | null;
   profile_id: string | null;
   licenseNumber: string | null;
@@ -44,6 +46,16 @@ export function DoctorForm({ doctor, services, accounts }: {
             <option value="">— Tidak terhubung —</option>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.full_name || a.id}</option>)}
           </SelectField>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <p className="md:col-span-2 text-sm font-semibold">Versi English <span className="font-normal text-muted">(opsional — kosong = tampil teks Bahasa Indonesia di website /en)</span></p>
+          <TextField name="specialtyEn" label="Specialty (English)" state={state} defaultValue={doctor?.specialty_en ?? ""} maxLength={120} />
+          <div className="md:col-span-2">
+            <TextAreaField name="bioEn" label="Short profile (English)" state={state} defaultValue={doctor?.bio_en ?? ""} maxLength={4000} />
+          </div>
         </CardContent>
       </Card>
 

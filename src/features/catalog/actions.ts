@@ -66,6 +66,8 @@ export async function saveService(_prev: FormState, fd: FormData): Promise<FormS
     name: str(fd, "name"),
     slug: str(fd, "slug"),
     description: str(fd, "description"),
+    nameEn: str(fd, "nameEn"),
+    descriptionEn: str(fd, "descriptionEn"),
     durationMinutes: str(fd, "durationMinutes"),
     price: str(fd, "price"),
     sortOrder: str(fd, "sortOrder"),
@@ -81,6 +83,8 @@ export async function saveService(_prev: FormState, fd: FormData): Promise<FormS
     name: v.name,
     slug: v.slug,
     description: v.description,
+    name_en: v.nameEn,
+    description_en: v.descriptionEn,
     duration_minutes: v.durationMinutes,
     price: v.price,
     sort_order: v.sortOrder,
@@ -136,6 +140,8 @@ export async function saveDoctor(_prev: FormState, fd: FormData): Promise<FormSt
     fullName: str(fd, "fullName"),
     specialty: str(fd, "specialty"),
     bio: str(fd, "bio"),
+    specialtyEn: str(fd, "specialtyEn"),
+    bioEn: str(fd, "bioEn"),
     licenseNumber: str(fd, "licenseNumber"),
     profileId: str(fd, "profileId"),
   };
@@ -166,7 +172,7 @@ export async function saveDoctor(_prev: FormState, fd: FormData): Promise<FormSt
     photoPath = null;
   }
 
-  const row = { full_name: v.fullName, specialty: v.specialty, bio: v.bio, profile_id: v.profileId, photo_path: photoPath };
+  const row = { full_name: v.fullName, specialty: v.specialty, bio: v.bio, specialty_en: v.specialtyEn, bio_en: v.bioEn, profile_id: v.profileId, photo_path: photoPath };
   const result = id
     ? await supabase.from("doctors").update(row).eq("id", id).select("id").single()
     : await supabase.from("doctors").insert(row).select("id").single();

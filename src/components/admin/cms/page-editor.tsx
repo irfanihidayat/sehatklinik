@@ -17,6 +17,10 @@ type PageData = {
   metaTitle: string;
   metaDescription: string;
   isSystem: boolean;
+  titleEn?: string;
+  sourceEn?: string;
+  metaTitleEn?: string;
+  metaDescriptionEn?: string;
 };
 
 const HELP = "Format: baris kosong = paragraf baru, \"## \" = judul, \"### \" = subjudul, \"- \" = daftar. HTML tidak didukung.";
@@ -93,6 +97,16 @@ export function PageEditor({ page }: { page?: PageData }) {
           <p className="font-semibold">SEO</p>
           <TextField name="metaTitle" label="Meta title" state={state} defaultValue={page?.metaTitle} maxLength={70} hint="Maksimal 70 karakter. Kosongkan untuk memakai judul halaman." />
           <TextAreaField name="metaDescription" label="Meta description" state={state} defaultValue={page?.metaDescription} maxLength={170} hint="Maksimal 170 karakter." />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="grid gap-4">
+          <p className="font-semibold">Versi English <span className="font-normal text-muted">(opsional — kosong = halaman /en menampilkan teks Bahasa Indonesia)</span></p>
+          <TextField name="titleEn" label="Title (English)" state={state} defaultValue={page?.titleEn} maxLength={200} />
+          <TextAreaField name="sourceEn" label="Content (English)" state={state} defaultValue={page?.sourceEn} rows={14} hint={HELP} />
+          <TextField name="metaTitleEn" label="Meta title (English)" state={state} defaultValue={page?.metaTitleEn} maxLength={70} />
+          <TextAreaField name="metaDescriptionEn" label="Meta description (English)" state={state} defaultValue={page?.metaDescriptionEn} maxLength={170} />
         </CardContent>
       </Card>
 

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Button } from "./button";
+import { useI18n } from "@/i18n/client";
 
 /** Dialog berbasis elemen native <dialog>: fokus trap & Escape ditangani browser. */
 export function Dialog({
@@ -71,6 +72,7 @@ export function ConfirmDialog({
   pending?: boolean;
   destructive?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog
       open={open}
@@ -79,9 +81,9 @@ export function ConfirmDialog({
       description={description}
       footer={
         <>
-          <Button variant="outline" onClick={onCancel} disabled={pending}>Batal</Button>
+          <Button variant="outline" onClick={onCancel} disabled={pending}>{t.common.cancel}</Button>
           <Button variant={destructive ? "danger" : "primary"} onClick={onConfirm} disabled={pending}>
-            {pending ? "Memproses…" : confirmLabel}
+            {pending ? t.common.processing : confirmLabel}
           </Button>
         </>
       }

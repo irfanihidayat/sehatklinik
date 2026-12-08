@@ -12,6 +12,8 @@ import {
   signUpSchema,
 } from "@/lib/validations/auth";
 import type { FormState } from "./form-state";
+import { localizePath, splitLocale } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/request";
 import { clientIp, rateLimit, TOO_MANY } from "@/server/rate-limit";
 
 function fieldErrors(error: z.ZodError): FormState {
@@ -63,10 +65,13 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   }
 
   const role = profile.role as AppRole;
-  const next = safeNextPath(formData.get("next"));
+  const rawNext = safeNextPath(formData.get("next"));
+  const locale = await getRequestLocale();
+  // Path tanpa prefix bahasa untuk pengecekan; hasil redirect diberi prefix bahasa aktif.
+  const next = rawNext ? splitLocale(rawNext.split("?")[0]).path + rawNext.slice(rawNext.split("?")[0].length) : null;
   // Kembali ke halaman asal hanya bila masih dalam area role tsb (pasien juga boleh ke alur booking).
   const allowed = next && (next.startsWith(homeForRole(role)) || (role === "PATIENT" && /^\/booking(\?|$)/.test(next)));
-  redirect(allowed ? next : homeForRole(role));
+  redirect(localizePath(locale, allowed ? next : homeForRole(role)));
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -85,13 +90,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     options: {
       // Hanya data identitas; role TIDAK pernah dikirim dari sini (lihat trigger handle_new_user).
       data: { full_name: parsed.data.fullName, phone: parsed.data.phone },
-      emailRedirectTo: `${await appOrigin()}/auth/confirm?next=/patient`,
+      emailRedirectTo: `${await appOrigin()}/auth/confirm?next=${localizePath(await getRequestLocale(), "/patient")}`,
     },
   });
   if (error) {
     return { status: "error", message: "Pendaftaran gagal. Coba lagi beberapa saat lagi.", values };
   }
-  if (data.session) redirect("/patient");
+  if (data.session) redirect(localizePath(await getRequestLocale(), "/patient"));
   return {
     status: "success",
     message: "Pendaftaran berhasil. Silakan cek email Anda untuk konfirmasi akun sebelum masuk.",
@@ -101,7 +106,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/masuk");
+  redirect(localizePath(await getRequestLocale(), "/masuk"));
 }
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -114,7 +119,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   }
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${await appOrigin()}/auth/confirm?next=/reset-password`,
+    redirectTo: `${await appOrigin()}/auth/confirm?next=${localizePath(await getRequestLocale(), "/reset-password")}`,
   });
   // Selalu respons sama untuk mencegah enumerasi akun.
   return { status: "success", message: "Jika email terdaftar, tautan reset kata sandi telah dikirim." };

@@ -2,10 +2,12 @@
 
 import { useSearchParams } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
 
 /** Tombol SSO Google. Tautan biasa (GET) agar tidak terblokir CSP form-action. */
 export function GoogleButton({ label }: { label: string }) {
   const params = useSearchParams();
+  const { t } = useI18n();
   const next = params.get("next");
   const href = `/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   return (
@@ -20,7 +22,7 @@ export function GoogleButton({ label }: { label: string }) {
         {label}
       </a>
       <div className="flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-border" /> atau dengan email <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-border" /><span>{t.auth.orEmail}</span><span className="h-px flex-1 bg-border" />
       </div>
     </div>
   );

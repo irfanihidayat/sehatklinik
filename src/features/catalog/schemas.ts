@@ -2,6 +2,8 @@ import { z } from "zod";
 import { DATE_RE, isRealDate, TIME_RE, toMinutes } from "../schedules/logic.ts";
 
 const optionalText = (max: number) => z.string().trim().max(max).transform((v) => v || null);
+/** Field terjemahan English: boleh tidak dikirim sama sekali. */
+const optionalEn = (max: number) => z.string().trim().max(max).default("").transform((v) => v || null);
 
 export const serviceSchema = z.object({
   name: z.string().trim().min(1, "Nama layanan wajib diisi.").max(120),
@@ -12,6 +14,8 @@ export const serviceSchema = z.object({
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug hanya huruf kecil, angka, dan tanda hubung.")
     .max(80),
   description: optionalText(4000),
+  nameEn: optionalEn(120),
+  descriptionEn: optionalEn(4000),
   durationMinutes: z.coerce.number().int("Durasi harus bilangan bulat.").min(5, "Minimal 5 menit.").max(480, "Maksimal 480 menit."),
   price: z.coerce.number().int("Tarif dalam Rupiah tanpa desimal.").min(0, "Tarif tidak boleh negatif.").max(1_000_000_000),
   sortOrder: z.coerce.number().int().min(0).max(9999),
@@ -21,6 +25,8 @@ export const doctorSchema = z.object({
   fullName: z.string().trim().min(1, "Nama dokter wajib diisi.").max(120),
   specialty: z.string().trim().min(1, "Spesialisasi wajib diisi.").max(120),
   bio: optionalText(4000),
+  specialtyEn: optionalEn(120),
+  bioEn: optionalEn(4000),
   licenseNumber: optionalText(64),
   profileId: z.union([z.literal(""), z.uuid()]).transform((v) => v || null),
 });

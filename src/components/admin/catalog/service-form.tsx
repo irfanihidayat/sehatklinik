@@ -12,6 +12,8 @@ type Service = {
   name: string;
   slug: string;
   description: string | null;
+  name_en?: string | null;
+  description_en?: string | null;
   duration_minutes: number;
   price: number;
   sort_order: number;
@@ -36,6 +38,15 @@ export function ServiceForm({ service, doctors }: {
           <TextField name="sortOrder" label="Urutan tampil" type="number" min={0} max={9999} state={state} defaultValue={String(service?.sort_order ?? 0)} />
           <div className="md:col-span-2">
             <TextAreaField name="description" label="Deskripsi" state={state} defaultValue={service?.description ?? ""} maxLength={4000} />
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <p className="md:col-span-2 text-sm font-semibold">Versi English <span className="font-normal text-muted">(opsional — kosong = tampil teks Bahasa Indonesia di website /en)</span></p>
+          <TextField name="nameEn" label="Service name (English)" state={state} defaultValue={service?.name_en ?? ""} maxLength={120} />
+          <div className="md:col-span-2">
+            <TextAreaField name="descriptionEn" label="Description (English)" state={state} defaultValue={service?.description_en ?? ""} maxLength={4000} />
           </div>
         </CardContent>
       </Card>
